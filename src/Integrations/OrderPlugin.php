@@ -1369,6 +1369,17 @@ final class OrderPlugin
         return $item;
     }
 
+    /**
+     * Infocom d'un matériel, enregistré dans l'état du journal : une modification faite depuis l'action IA est un conflit
+     * au plan d'annulation (annulation forcée possible, avec approbation humaine), et un changement survenu entre l'aperçu
+     * de l'annulation et sa confirmation la bloque (Rollback::recheck).
+     */
+    private static function infocom(string $itemtype, int $items_id): ?\Infocom
+    {
+        $ic = new \Infocom();
+        return $ic->getFromDBforDevice($itemtype, $items_id) ? $ic : null;
+    }
+
     private static function infocomSnapshot(string $itemtype, int $items_id): ?array
     {
         $ic = new \Infocom();
@@ -1516,6 +1527,7 @@ final class OrderPlugin
         $link = new \PluginOrderLink();
         $reception = new \PluginOrderReception();
         $undo_pairs = [];
+        $states = [];
         $done = [];
         foreach (self::checkPairs($order, (array) $op['pairs'], $receive) as $pair) {
             $d = $pair['detail'];
@@ -1535,6 +1547,9 @@ final class OrderPlugin
                 self::applyWarranty($item->getType(), $item->getID(), $item->getEntityID(), $op['warranty'], self::warrantyDate($op['warranty'], $order, $d->fields));
             }
             $undo_pairs[] = ['detail' => $d->getID(), 'itemtype' => $item->getType(), 'items_id' => $item->getID(), 'infocom' => $snapshot, 'received' => $received];
+            if ($ic = self::infocom($item->getType(), $item->getID())) {
+                $states[] = $ic;
+            }
             $done[] = self::itemtypeLabel($item->getType()) . ' « ' . $item->getName() . ' » #' . $item->getID() . ($received ? ' (réceptionné)' : '');
         }
         \PluginOrderReception::updateDelivryStatus($order->getID());
@@ -1542,7 +1557,7 @@ final class OrderPlugin
         return [
             'résultat' => ['résultat' => count($done) . ' matériel(s) rattaché(s)', 'matériels' => $done, 'commande' => self::summary($order->fields)],
             'undo' => [['op' => self::OP, 'action' => 'link_cancel', 'itemtype' => 'PluginOrderOrder', 'id' => $order->getID(), 'pairs' => $undo_pairs, 'state' => $old_state]],
-            'état' => [$order],
+            'état' => [$order, ...$states],
         ];
     }
 
@@ -1762,18 +1777,22 @@ final class OrderPlugin
     {
         $order = self::loadOrder((int) $op['id'], READ);
         $snapshots = [];
+        $states = [];
         $done = [];
         foreach (self::warrantyItems($op) as ['item' => $item, 'spec' => $it]) {
             $snap = self::infocomSnapshot($item->getType(), $item->getID());
             $snapshots[] = ['itemtype' => $item->getType(), 'items_id' => $item->getID(),
                 'before' => $snap ? array_intersect_key($snap, array_flip(['warranty_date', 'warranty_duration', 'warranty_info'])) : null];
             self::applyWarranty($item->getType(), $item->getID(), $item->getEntityID(), $it, $it['date'] ?? null);
+            if ($ic = self::infocom($item->getType(), $item->getID())) {
+                $states[] = $ic;
+            }
             $done[] = $item->getName() . ' : ' . self::warrantyResult($item->getType(), $item->getID());
         }
         return [
             'résultat' => ['résultat' => count($done) . ' garantie(s) renseignée(s)', 'garanties' => $done],
             'undo' => [['op' => self::OP, 'action' => 'warranty_restore', 'itemtype' => 'PluginOrderOrder', 'id' => $order->getID(), 'items' => $snapshots]],
-            'état' => [$order],
+            'état' => [$order, ...$states],
         ];
     }
 

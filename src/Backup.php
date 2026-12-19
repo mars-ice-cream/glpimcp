@@ -45,7 +45,7 @@ final class Backup
         fwrite($out, "\xEF\xBB\xBF");
         fputcsv($out, [...self::FIXED, ...$fields], ';', '"', '');
         foreach ($items as $it) {
-            $row = [(string) ($it['type'] ?? ''), (string) ($it['itemtype'] ?? ''), (string) ($it['id'] ?? ''), (string) ($it['nom'] ?? ''), (string) ($it['action'] ?? '')];
+            $row = array_map([self::class, 'cell'], [(string) ($it['type'] ?? ''), (string) ($it['itemtype'] ?? ''), (string) ($it['id'] ?? ''), (string) ($it['nom'] ?? ''), (string) ($it['action'] ?? '')]);
             foreach ($fields as $f) {
                 $v = $it['champs'][$f] ?? '';
                 $row[] = self::cell(is_scalar($v) || $v === null ? (string) $v : json_encode($v, JSON_UNESCAPED_UNICODE));

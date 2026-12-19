@@ -1437,6 +1437,18 @@ def commandes_si_le_plugin_est_actif():
     journal_ids.remove(w["journal_id"])
     assert db(f"SELECT warranty_date, warranty_duration, warranty_info FROM glpi_infocoms WHERE itemtype='Computer' AND items_id={first_pc}")[0] == [soon, "12", "Garantie constructeur"]
     assert any(x["id"] == first_pc for x in ok(TOK["admin"], "glpi_order_followup", {"per_group": 50})["garanties_qui_expirent"]["matériels"])
+    # Garantie retouchée par quelqu'un après l'action IA : l'annulation ne l'écrase pas (au plan, puis entre aperçu et confirmation)
+    db(f"UPDATE glpi_infocoms SET warranty_info='Extension 2 ans' WHERE itemtype='Computer' AND items_id={first_pc}")
+    refused(TOK["admin"], "glpi_rollback_action", {"log_id": w["journal_id"]}, contains="modifi")
+    forced = ok(TOK["admin"], "glpi_rollback_action", {"log_id": w["journal_id"], "force": True})
+    assert forced.get("approbation_humaine", {}).get("requise"), forced
+    ok(TOK["admin"], "glpi_cancel_action", {"confirmation_id": forced["confirmation_id"]})
+    db(f"UPDATE glpi_infocoms SET warranty_info='Garantie constructeur' WHERE itemtype='Computer' AND items_id={first_pc}")
+    u = ok(TOK["admin"], "glpi_rollback_action", {"log_id": w["journal_id"]})
+    db(f"UPDATE glpi_infocoms SET warranty_info='Extension 2 ans' WHERE itemtype='Computer' AND items_id={first_pc}")
+    refused(TOK["admin"], "glpi_confirm_action", {"confirmation_id": u["confirmation_id"]}, contains="modifi")
+    assert db(f"SELECT warranty_info FROM glpi_infocoms WHERE itemtype='Computer' AND items_id={first_pc}")[0][0] == "Extension 2 ans", "garantie écrasée"
+    db(f"UPDATE glpi_infocoms SET warranty_info='Garantie constructeur' WHERE itemtype='Computer' AND items_id={first_pc}")
     u = ok(TOK["admin"], "glpi_rollback_action", {"log_id": w["journal_id"]})
     ok(TOK["admin"], "glpi_confirm_action", {"confirmation_id": u["confirmation_id"]})
     assert db(f"SELECT warranty_date, warranty_duration FROM glpi_infocoms WHERE itemtype='Computer' AND items_id={first_pc}")[0] == [today, "36"], "garantie non remise"
