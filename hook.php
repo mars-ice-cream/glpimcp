@@ -310,12 +310,10 @@ function plugin_glpimcp_uninstall(): bool
         }
     }
 
+    // Tout le contexte de configuration du plugin : une réinstallation repart des réglages par défaut
+    // (aucun ancien réglage, comme la liste des outils interdits, n'est réappliqué en silence)
     $config = new Config();
-    $config->deleteConfigurationValues('plugin:glpimcp', array_merge(
-        ['rl_requests_per_minute', 'rl_writes_per_hour', 'rl_tickets_per_hour', 'rl_suspend_after', 'alert_emails', 'trusted_proxies',
-         'approval_scope', 'confirm_mode', 'pending_ttl_minutes', 'max_search_results', 'oauth_enabled', 'oauth_dcr_enabled', 'oauth_access_ttl', 'oauth_trusted_resources'],
-        array_keys(\GlpiPlugin\Glpimcp\Mcp\Permissions::defaults())
-    ));
+    $config->deleteConfigurationValues('plugin:glpimcp', array_keys(Config::getConfigurationValues('plugin:glpimcp')));
 
     return true;
 }

@@ -13,7 +13,7 @@ use Glpi\Http\SessionManager;
 use Glpi\Plugin\Hooks;
 use GlpiPlugin\Glpimcp\Token;
 
-define('PLUGIN_GLPIMCP_VERSION', '1.11.0');
+define('PLUGIN_GLPIMCP_VERSION', '1.11.1');
 define('PLUGIN_GLPIMCP_MIN_GLPI', '11.0.0');
 define('PLUGIN_GLPIMCP_MAX_GLPI', '12.99.99');
 
@@ -47,15 +47,22 @@ function plugin_glpimcp_check_config($verbose = false): bool
     return true;
 }
 
-function plugin_init_glpimcp(): void
+/**
+ * Chemins sans état, enregistrés au démarrage des plugins (BootPlugins), donc AVANT l'ouverture de la session
+ * GLPI (SessionStart) : le point d'entrée MCP et les points OAuth appelés par les clients ne démarrent jamais
+ * de session à cookie. Enregistrés plus tard (plugin_init), GLPI avait déjà ouvert une session et renvoyait
+ * son cookie : le porteur d'un jeton obtenait une session web complète du compte, hors du périmètre du jeton.
+ */
+function plugin_glpimcp_boot(): void
 {
-    global $PLUGIN_HOOKS;
-
-    // Le point d'entrée MCP est sans état : authentification par jeton Bearer,
-    // pas de cookie de session, pas de CSRF.
     SessionManager::registerPluginStatelessPath('glpimcp', '#^/mcp$#');
     SessionManager::registerPluginStatelessPath('glpimcp', '#^/oauth/(token|register)$#');
     SessionManager::registerPluginStatelessPath('glpimcp', '#^/\.well-known/#');
+}
+
+function plugin_init_glpimcp(): void
+{
+    global $PLUGIN_HOOKS;
 
     // Découverte OAuth aux emplacements racine (/.well-known/oauth-*) attendus par claude.ai, ChatGPT…
     global $kernel;

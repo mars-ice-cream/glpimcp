@@ -128,6 +128,10 @@ final class OAuthServer
 
     // ------------------------------------------------------------------ clients
 
+    /** Récupérations de documents de métadonnées client (client_id en URL) par minute, toutes origines */
+    public const METADATA_FETCH_PER_MINUTE = 30;
+    public const METADATA_ERROR = 'Client inconnu ou métadonnées client indisponibles.';
+
     /** Enregistrements dynamiques acceptés par heure : par adresse IP, et au total */
     public const REGISTER_PER_IP_PER_HOUR = 60;
     public const REGISTER_PER_HOUR = 300;
@@ -145,6 +149,7 @@ final class OAuthServer
             throw new OAuthException('invalid_request', "L'enregistrement dynamique des clients est désactivé sur ce GLPI.", 403);
         }
         // Point d'entrée sans authentification : sans limite, n'importe qui pouvait remplir la table des clients
+        $ip = filter_var($ip, FILTER_VALIDATE_IP) !== false ? $ip : '';
         if (
             ($ip !== '' && \GlpiPlugin\Glpimcp\Mcp\RateLimiter::hit('dcr:ip:' . $ip, 3600) > self::REGISTER_PER_IP_PER_HOUR)
             || \GlpiPlugin\Glpimcp\Mcp\RateLimiter::hit('dcr:all', 3600) > self::REGISTER_PER_HOUR
@@ -232,6 +237,12 @@ final class OAuthServer
     {
         global $DB;
 
+        // Point d'entrée sans authentification : récupérations limitées, et une seule erreur pour tous les échecs
+        // (adresse refusée, injoignable, document invalide) pour ne rien révéler du réseau interne
+        if (\GlpiPlugin\Glpimcp\Mcp\RateLimiter::hit('cimd:all', 60) > self::METADATA_FETCH_PER_MINUTE) {
+            throw new OAuthException('temporarily_unavailable', "Trop de récupérations de métadonnées client : réessayez plus tard.", 429);
+        }
+
         $host = parse_url($url, PHP_URL_HOST);
         $port = (int) (parse_url($url, PHP_URL_PORT) ?: 443);
         // Toutes les adresses IPv4 du nom doivent être publiques
@@ -242,8 +253,15 @@ final class OAuthServer
                 break;
             }
         }
+        // Et aucune adresse IPv6 interne (la connexion se fait de toute façon en IPv4, épinglée ci-dessous)
+        foreach ($ips !== [] ? (@dns_get_record((string) $host, DNS_AAAA) ?: []) : [] as $rec) {
+            if (filter_var($rec['ipv6'] ?? '', FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+                $ips = [];
+                break;
+            }
+        }
         if ($ips === []) {
-            throw new OAuthException('invalid_client', 'URL de métadonnées client refusée.');
+            throw new OAuthException('invalid_client', self::METADATA_ERROR);
         }
         $ch = curl_init($url);
         curl_setopt_array($ch, [
@@ -262,11 +280,11 @@ final class OAuthServer
         $code = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         curl_close($ch);
         if ($body === false || $code !== 200 || strlen((string) $body) > 20000) {
-            throw new OAuthException('invalid_client', 'Impossible de récupérer les métadonnées du client.');
+            throw new OAuthException('invalid_client', self::METADATA_ERROR);
         }
         $doc = json_decode((string) $body, true);
         if (!is_array($doc) || ($doc['client_id'] ?? '') !== $url || empty($doc['redirect_uris']) || !is_array($doc['redirect_uris'])) {
-            throw new OAuthException('invalid_client', 'Document de métadonnées client invalide.');
+            throw new OAuthException('invalid_client', self::METADATA_ERROR);
         }
         foreach ($doc['redirect_uris'] as $u) {
             self::assertRedirectUri((string) $u);

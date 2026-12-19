@@ -127,8 +127,10 @@ final class OAuthController extends AbstractController
             return $this->page(fn() => print('<div class="alert alert-danger"><strong>' . htmlescape($e->error) . '</strong> — ' . htmlescape($e->getMessage()) . '</div>'), 400);
         }
         if ($req['errors'] !== []) {
+            // Erreur affichée ici, sans redirection automatique : l'adresse de retour d'un client enregistré dynamiquement
+            // est choisie par n'importe qui (RFC 9700, 4.11.2) et ferait de GLPI une redirection ouverte
             [$err, $desc] = $req['errors'][0];
-            return new RedirectResponse(OAuthServer::redirectWith($req['redirect_uri'], ['error' => $err, 'error_description' => $desc, 'state' => $req['state']]));
+            return $this->page(fn() => print('<div class="alert alert-danger"><strong>' . htmlescape($err) . '</strong> — ' . htmlescape($desc) . '</div>'), 400);
         }
 
         $users_id = (int) Session::getLoginUserID();

@@ -60,6 +60,7 @@ final class FormBuilder
         if (!Form::canCreate()) {
             throw new ToolException('Ton profil ne permet pas de créer des formulaires (droit « Formulaires : créer »).');
         }
+        self::assertCanCreateIn($norm);
         $sections = [];
         foreach ($norm['sections'] as $s) {
             $qs = [];
@@ -96,6 +97,20 @@ final class FormBuilder
     }
 
     /**
+     * Le formulaire doit être un formulaire que l'appelant pourrait créer dans cette entité, avec la même
+     * vérification que l'ajout générique (droits du profil sur l'entité visée, entités actives du jeton).
+     * Vérifié à l'aperçu ET à l'exécution : un lot rejoué ne contourne pas le contrôle.
+     */
+    private static function assertCanCreateIn(array $norm): void
+    {
+        $probe = ['entities_id' => (int) $norm['entities_id'], 'is_recursive' => (int) $norm['is_recursive'], 'name' => $norm['name']];
+        if (!Session::haveAccessToEntity((int) $norm['entities_id'], (bool) $norm['is_recursive']) || !(new Form())->can(-1, CREATE, $probe)) {
+            throw new ToolException("Tu ne peux pas créer de formulaire dans l'entité #" . (int) $norm['entities_id']
+                . ($norm['is_recursive'] ? ' avec ses sous-entités' : '') . ' (droits du profil ou entités autorisées du jeton). Rien n\'a été créé.');
+        }
+    }
+
+    /**
      * Crée réellement le formulaire (appelé dans la transaction de confirmation).
      */
     public static function build(array $spec): array
@@ -104,6 +119,7 @@ final class FormBuilder
         if (!Form::canCreate()) {
             throw new ToolException('Droit de création de formulaire manquant.');
         }
+        self::assertCanCreateIn($norm);
 
         $form = new Form();
         $form_id = $form->add([

@@ -6,6 +6,8 @@
 
 namespace GlpiPlugin\Glpimcp\Tools;
 
+use GlpiPlugin\Glpimcp\Mcp\ToolException;
+
 use GlpiPlugin\Glpimcp\Mcp\Context;
 use GlpiPlugin\Glpimcp\Mcp\Tool;
 use GlpiPlugin\Glpimcp\Projects\ProjectView;
@@ -50,6 +52,11 @@ class ProjectMyTasks extends Tool
     public function call(array $args, Context $ctx): mixed
     {
         $uid = (int) ($args['users_id'] ?? $ctx->users_id);
+        // Le nom d'un autre compte n'est donné que s'il est visible pour le profil (pas d'énumération des comptes)
+        $user = new \User();
+        if ($uid !== $ctx->users_id && (!$user->getFromDB($uid) || !$user->canViewItem())) {
+            throw new ToolException("Utilisateur introuvable ou hors de ton périmètre.");
+        }
         $or = [['itemtype' => 'User', 'items_id' => $uid]];
         if (($args['include_groups'] ?? true) && ($groups = ProjectView::myGroups($uid))) {
             $or[] = ['itemtype' => 'Group', 'items_id' => $groups];

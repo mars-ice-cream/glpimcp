@@ -128,12 +128,11 @@ class SearchItems extends Tool
             $only = array_values(array_filter(self::SUMMARY_COLUMNS, fn($c) => isset($columns[$c])));
         }
 
-        $total_query = $DB->request(['COUNT' => 'cpt', 'FROM' => $table, 'WHERE' => $where])->current();
-        $total = (int) ($total_query['cpt'] ?? 0);
-
+        // Aucun nombre renvoyé ne dépend de lignes que l'appelant ne peut pas voir : pas de total avant droits fins
         $results = [];
         $scanned = 0;
         $offset  = 0;
+        $exhausted = false;
         // On vérifie l'accès objet par objet (droits fins GLPI : « mes tickets », groupes, etc.)
         while (count($results) < $limit && $offset < 2000) {
             $it = $DB->request([
@@ -145,6 +144,7 @@ class SearchItems extends Tool
                 'LIMIT'  => 200,
             ]);
             if (count($it) === 0) {
+                $exhausted = true;
                 break;
             }
             foreach ($it as $row) {
@@ -164,8 +164,8 @@ class SearchItems extends Tool
         return [
             'type'      => $item::getTypeName(2),
             'itemtype'  => $item::class,
-            'total_correspondant_avant_droits_fins' => $total,
             'renvoyés'  => count($results),
+            'peut_y_en_avoir_d_autres' => !$exhausted && count($results) >= $limit,
             'résultats' => $results,
         ];
     }
