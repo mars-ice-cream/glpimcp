@@ -1542,6 +1542,18 @@ def oauth_decouverte_dcr_pkce():
     reg = requests.post(asm["registration_endpoint"], json={"client_name": PREFIX, "redirect_uris": ["https://claude.ai/api/mcp/auth_callback"],
                         "token_endpoint_auth_method": "none", "grant_types": ["authorization_code", "refresh_token"]}, timeout=30)
     assert reg.status_code == 201, reg.text
+    if DB_CLI:
+        # Client enregistré puis jamais utilisé : supprimé après 7 jours, au prochain enregistrement ; un client qui a servi reste
+        stale = reg.json()["client_id"]
+        db(f"UPDATE glpi_plugin_glpimcp_oauthclients SET date_creation=DATE_SUB(NOW(), INTERVAL 8 DAY) WHERE client_id='{stale}'")
+        used = db("SELECT id FROM glpi_plugin_glpimcp_oauthclients WHERE last_use IS NOT NULL OR id IN (SELECT oauthclients_id FROM glpi_plugin_glpimcp_tokens) LIMIT 1")
+        again = requests.post(asm["registration_endpoint"], json={"client_name": PREFIX + " 2", "redirect_uris": ["https://claude.ai/api/mcp/auth_callback"],
+                              "token_endpoint_auth_method": "none"}, timeout=30)
+        assert again.status_code == 201, again.text
+        assert db_count(f"SELECT COUNT(*) FROM glpi_plugin_glpimcp_oauthclients WHERE client_id='{stale}'") == 0, "client abandonné conservé"
+        if used:
+            assert db_count(f"SELECT COUNT(*) FROM glpi_plugin_glpimcp_oauthclients WHERE id={used[0][0]}") == 1, "client utilisé supprimé"
+        reg = again
     if not (os.environ.get("GLPI_LOGIN") and os.environ.get("GLPI_PASSWORD")):
         raise Skip("GLPI_LOGIN / GLPI_PASSWORD non fournis : parcours de connexion non testé")
     cid = reg.json()["client_id"]
