@@ -23,6 +23,10 @@ Version complète, sans version payante : tout ce qui était réservé à une di
   portugais, espagnol.
 - **GLPI 12** : un administrateur peut de nouveau gérer les clés et le blocage des autres comptes depuis
   leur fiche (vérification de droit adaptée à GLPI 12).
+- **Sécurité** (revue de @trihta) : un jeton MCP ne peut plus être créé ni lu par les accès génériques de GLPI
+  (API REST historique) ; types interdits refusés quelle que soit la casse du nom de classe ; enregistrement des
+  clients OAuth limité (60/h par IP, 300/h au total), récupération des métadonnées épinglée sur l'adresse vérifiée,
+  code d'autorisation à usage unique atomique.
 - Tests : scénarios de bout en bout pour chaque nouveauté (commandes avec le plugin Order sur GLPI 11 et 12),
   contrôle des traductions, tests unitaires de la sauvegarde CSV.
 
