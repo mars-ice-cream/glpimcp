@@ -499,6 +499,7 @@ file de notifications de GLPI. Un jeton volé reste donc borné : quelques ticke
   ```bash
   # VULNWATCH_DIR=/chemin/vers/vulnwatch pour tester aussi l'intégration VulnWatch
   # ORDER_DIR=/chemin/vers/order (après composer install --no-dev) pour tester l'intégration Gestion des commandes
+  # SECINCIDENT_DIR=/chemin/vers/secincident (GLPI 12) pour tester l'intégration SecIncident
   # GLPI 11.0.12 téléchargé (GLPI_VERSION=12.0.1 pour GLPI 12), base dédiée (recréée), plugin, données de test, serveur sur :8080
   DB_HOST=127.0.0.1 DB_USER=root DB_PASSWORD=root WORK=/tmp/glpimcp-e2e bash tests/e2e/ci_setup.sh
   WORK=/tmp/glpimcp-e2e bash tests/e2e/ci_run.sh          # -k motif pour un sous-ensemble
