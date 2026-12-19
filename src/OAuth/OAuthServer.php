@@ -151,6 +151,7 @@ final class OAuthServer
         ) {
             throw new OAuthException('temporarily_unavailable', "Trop d'enregistrements de clients : réessayez plus tard.", 429);
         }
+        self::purgeAbandonedClients();
         $uris = $req['redirect_uris'] ?? null;
         if (!is_array($uris) || $uris === []) {
             throw new OAuthException('invalid_redirect_uri', 'redirect_uris est obligatoire.');
@@ -530,5 +531,42 @@ final class OAuthServer
     {
         global $DB;
         $DB->delete(self::CODES, ['date_expiration' => ['<', date('Y-m-d H:i:s')]]);
+    }
+
+    /** Délai après lequel un client enregistré dynamiquement et jamais utilisé est supprimé */
+    public const ABANDONED_CLIENT_DAYS = 7;
+
+    /**
+     * Clients abandonnés : enregistrés dynamiquement (point d'entrée sans authentification), jamais utilisés
+     * (aucun échange de code, aucun jeton), non gérés par l'administrateur, plus vieux que ABANDONED_CLIENT_DAYS.
+     * Avec la limite d'enregistrement, la table des clients ne peut plus être remplie durablement.
+     *
+     * @return int nombre de clients supprimés
+     */
+    public static function purgeAbandonedClients(): int
+    {
+        global $DB;
+        $where = [
+            'origin'        => 'dcr',
+            'last_use'      => null,
+            'date_creation' => ['<', date('Y-m-d H:i:s', time() - self::ABANDONED_CLIENT_DAYS * 86400)],
+        ];
+        if ($DB->fieldExists(self::CLIENTS, 'managed')) {
+            $where['managed'] = 0;
+        }
+        $ids = [];
+        foreach ($DB->request(['SELECT' => 'id', 'FROM' => self::CLIENTS, 'WHERE' => $where, 'LIMIT' => 500]) as $c) {
+            $id = (int) $c['id'];
+            if (
+                countElementsInTable('glpi_plugin_glpimcp_tokens', ['oauthclients_id' => $id]) === 0
+                && countElementsInTable(self::CODES, ['oauthclients_id' => $id]) === 0
+            ) {
+                $ids[] = $id;
+            }
+        }
+        if ($ids !== []) {
+            $DB->delete(self::CLIENTS, ['id' => $ids]);
+        }
+        return count($ids);
     }
 }
