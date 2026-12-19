@@ -199,6 +199,8 @@ check('en-tête : colonnes fixes puis union des champs, sans id', $lines[0], 'Ty
 check('formule neutralisée, nombre négatif gardé', str_contains($lines[1], "'=SOMME(A1)") && str_contains($lines[1], ';-5;') && str_contains($lines[1], "'@cmd"), true);
 check('point-virgule entre guillemets', str_contains($lines[1], '"Siège ; Lyon"'), true);
 check('champ absent : cellule vide', $lines[2], 'Lieu;Location;8;Atelier;corbeille;;;;B');
+$fixed = explode("\n", trim(substr(\GlpiPlugin\Glpimcp\Backup::csv([['type' => 'Lieu', 'itemtype' => 'Location', 'id' => 9, 'nom' => '=1+1', 'action' => 'corbeille', 'champs' => ['id' => 9]]]), 3)));
+check('colonnes fixes neutralisées aussi (nom)', $fixed[1], "Lieu;Location;9;'=1+1;corbeille");
 
 echo "Gestion des commandes\n";
 check('type du plugin reconnu, casse différente', \GlpiPlugin\Glpimcp\Integrations\OrderPlugin::isOrderType('pluginorderorder_item'), true);
