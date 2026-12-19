@@ -75,7 +75,7 @@ final class Operations
                             }
                         }
                         $ignored = [];
-                        $clean = Items::cleanInput($item, $input, $ignored);
+                        $clean = self::guardItilAdd($item, Items::cleanInput($item, $input, $ignored));
                         if ($ignored) {
                             $warnings[] = "Opération {$n} : champs ignorés → " . implode(', ', $ignored);
                         }
@@ -95,7 +95,7 @@ final class Operations
 
                     case 'update':
                         $item = Items::load($op['itemtype'], (int) $op['id'], UPDATE);
-                        self::guardTarget($item);
+                        self::guardTarget($item, 'update');
                         $ignored = [];
                         $clean = Items::cleanInput($item, $op['input'] ?? [], $ignored);
                         if ($ignored) {
@@ -128,7 +128,7 @@ final class Operations
                     case 'delete':
                         $purge = !empty($op['purge']) || !Items::newItem($op['itemtype'])->maybeDeleted();
                         $item  = Items::load($op['itemtype'], (int) $op['id'], $purge ? PURGE : DELETE);
-                        self::guardTarget($item);
+                        self::guardTarget($item, 'delete');
                         $preview[] = [
                             'n'      => $n,
                             'action' => $item instanceof \CommonDBRelation ? __('remove the link', 'glpimcp') : ($purge ? __('DELETE PERMANENTLY', 'glpimcp') : __('move to the trash', 'glpimcp')),
@@ -293,7 +293,7 @@ final class Operations
                 switch ($kind) {
                     case 'add':
                         $item  = Items::newItem($op['itemtype']);
-                        $input = Items::cleanInput($item, $op['input'] ?? []);
+                        $input = self::guardItilAdd($item, Items::cleanInput($item, $op['input'] ?? []));
                         if (!$item->can(-1, CREATE, $input)) {
                             throw new ToolException(sprintf("Opération %d : création de %s refusée par les droits GLPI.", $n, $item::getTypeName(1)));
                         }
@@ -316,7 +316,7 @@ final class Operations
 
                     case 'update':
                         $item  = Items::load($op['itemtype'], (int) $op['id'], UPDATE);
-                        self::guardTarget($item);
+                        self::guardTarget($item, 'update');
                         $input = Items::cleanInput($item, $op['input'] ?? []);
                         $input['id'] = $item->getID();
                         if (!$item->can($item->getID(), UPDATE, $input)) {
@@ -351,7 +351,7 @@ final class Operations
                         $probe = Items::newItem($op['itemtype']);
                         $purge = !empty($op['purge']) || !$probe->maybeDeleted();
                         $item  = Items::load($op['itemtype'], (int) $op['id'], $purge ? PURGE : DELETE);
-                        self::guardTarget($item);
+                        self::guardTarget($item, 'delete');
                         $name  = self::display($item);
                         // Copie de l'objet tel qu'il est juste avant la suppression (sauvegarde CSV)
                         $journal['sauvegarde'][] = [
@@ -555,10 +555,39 @@ final class Operations
     }
 
     /** Les réglages de l'assistant IA (interrupteurs, approbation, OAuth) ne se changent jamais par l'IA */
+    /**
+     * Création d'un ticket, problème ou changement : mêmes règles que le formulaire de GLPI.
+     * - attribuer à des techniciens ou groupes exige le droit « Attribuer » (ou « S'attribuer » pour soi seul) ;
+     * - les champs en lecture seule du gabarit ITIL prennent la valeur imposée par le gabarit.
+     */
+    private static function guardItilAdd(CommonDBTM $item, array $input): array
+    {
+        if (!$item instanceof \CommonITILObject) {
+            return $input;
+        }
+        $users  = array_values(array_filter(array_map('intval', (array) ($input['_users_id_assign'] ?? []))));
+        $groups = array_values(array_filter(array_map('intval', (array) ($input['_groups_id_assign'] ?? []))));
+        if (($users !== [] || $groups !== []) && !$item->canAssign()) {
+            $self_only = $groups === [] && $users === [(int) Session::getLoginUserID()]
+                && $item instanceof \Ticket && Session::haveRight('ticket', \Ticket::OWN);
+            if (!$self_only) {
+                throw new ToolException(sprintf("Ton profil ne permet pas d'attribuer : %s (droit « Attribuer » requis).", $item::getTypeName(1)));
+            }
+        }
+        return $item->enforceReadonlyFields($input, true);
+    }
+
+    /** Contextes de configuration modifiables par l'assistant (liste fermée, quel que soit l'outil) */
+    public const CONFIG_CONTEXTS = ['core', 'inventory'];
+
     private static function guardConfigContext(string $context): void
     {
-        if (str_starts_with($context, 'plugin:glpimcp')) {
-            throw new ToolException("Les réglages de GLPI MCP (types d'actions autorisés, approbation, OAuth) se modifient uniquement dans GLPI, pas via l'assistant.");
+        // Liste autorisée, comparée exactement : GLPI compare les contextes sans tenir compte de la casse, donc une
+        // liste d'interdits (« plugin:glpimcp ») se contournait avec « Plugin:GLPIMCP ». Les réglages de GLPI MCP
+        // et des autres plugins ne se modifient jamais par l'assistant.
+        if (!in_array($context, self::CONFIG_CONTEXTS, true)) {
+            throw new ToolException("Contexte de configuration « {$context} » non modifiable par l'assistant (seulement : "
+                . implode(', ', self::CONFIG_CONTEXTS) . "). Les réglages de GLPI MCP et des plugins se modifient uniquement dans GLPI.");
         }
     }
 
@@ -686,8 +715,27 @@ final class Operations
      * Garde-fou anti-escalade : on ne modifie / supprime pas un compte qui possède
      * plus de droits que soi (ex : un technicien ne désactive pas le Super-Admin).
      */
-    private static function guardTarget(CommonDBTM $item): void
+    private static function guardTarget(CommonDBTM $item, string $op = 'update'): void
     {
+        // Habilitation (profil + entité) : GLPI ne permet pas de la modifier, seulement de la retirer puis d'en
+        // ajouter une autre (contrôles d'entité et de droits à l'ajout). La modifier ici permettait de déplacer
+        // une habilitation, la sienne comprise, vers l'entité racine avec les sous-entités.
+        if ($item instanceof \Profile_User && $op === 'update') {
+            throw new ToolException("Une habilitation (profil + entité) ne se modifie pas, comme dans GLPI : retire-la puis ajoute la nouvelle "
+                . "(l'ajout vérifie que tu peux donner ce profil dans cette entité). Rien n'a été modifié.");
+        }
+        // Lignes qui portent les autorisations d'un compte (habilitations, groupes) : seulement sur un compte qui n'a pas
+        // plus de droits que soi, y compris pour son propre compte (pas d'exemption : pas d'auto-promotion)
+        if ($item instanceof \Profile_User || $item instanceof \Group_User) {
+            $uid = (int) ($item->fields['users_id'] ?? 0);
+            $profiles = $uid > 0 ? \Profile_User::getUserProfiles($uid) : [];
+            if ($profiles !== [] && !Profile::currentUserHaveMoreRightThan($profiles)) {
+                throw new ToolException(sprintf(
+                    "Les autorisations du compte « %s » ne peuvent être changées que par un administrateur qui a au moins ses droits. Rien n'a été modifié.",
+                    getUserName($uid)
+                ));
+            }
+        }
         if ($item instanceof \User && $item->getID() !== (int) Session::getLoginUserID()) {
             $profiles = \Profile_User::getUserProfiles($item->getID());
             if ($profiles !== [] && !Profile::currentUserHaveMoreRightThan($profiles)) {

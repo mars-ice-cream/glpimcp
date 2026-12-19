@@ -32,6 +32,9 @@ use User;
  */
 final class McpController extends AbstractController
 {
+    /** Messages au plus dans un lot JSON-RPC (les lots ont d'ailleurs disparu du transport MCP 2025-06-18) */
+    public const MAX_BATCH = 20;
+
     #[Route('/mcp', name: 'glpimcp_mcp', methods: ['GET', 'POST', 'DELETE', 'OPTIONS'])]
     #[SecurityStrategy(Firewall::STRATEGY_NO_CHECK)]
     public function __invoke(Request $request): Response
@@ -122,6 +125,18 @@ final class McpController extends AbstractController
         $server = new Server(new Context((int) $token['users_id'], $token));
 
         if (is_array($payload) && array_is_list($payload)) {
+            // Lots JSON-RPC : longueur plafonnée, et chaque message au-delà du premier compte dans la limite de
+            // requêtes du jeton (sinon un lot de milliers d'appels ne comptait que pour une requête)
+            if (count($payload) > self::MAX_BATCH) {
+                return new JsonResponse(Server::error(null, -32600, 'Invalid Request: lot de plus de ' . self::MAX_BATCH . ' messages.'), 400, $headers);
+            }
+            try {
+                for ($i = 1; $i < count($payload); $i++) {
+                    RateLimiter::checkRequest($token);
+                }
+            } catch (RateLimitException $e) {
+                return new JsonResponse(Server::error(null, -32029, $e->getMessage()), 429, $headers + ['Retry-After' => (string) $e->retry_after]);
+            }
             $responses = [];
             foreach ($payload as $msg) {
                 $r = is_array($msg) ? $server->handle($msg) : Server::error(null, -32600, 'Invalid Request');

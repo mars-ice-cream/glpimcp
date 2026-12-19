@@ -45,7 +45,8 @@ class RuleList extends Tool
 
     public function call(array $args, Context $ctx): mixed
     {
-        $where = ['sub_type' => RuleTicket::class];
+        // Seulement les règles des entités visibles, comme la liste des règles de GLPI
+        $where = ['sub_type' => RuleTicket::class] + getEntitiesRestrictCriteria('glpi_rules', '', '', true);
         if (empty($args['include_inactive'])) {
             $where['is_active'] = 1;
         }
@@ -54,6 +55,10 @@ class RuleList extends Tool
         }
         $out = [];
         foreach ((new RuleTicket())->find($where, ['ranking ASC'], 300) as $row) {
+            $rule = new RuleTicket();
+            if (!$rule->getFromDB((int) $row['id']) || !$rule->canViewItem()) {
+                continue;
+            }
             $d = RuleDescriber::describe((int) $row['id']);
             if (!empty($args['validation_only']) && !array_filter($d['actions'], fn($a) => str_contains($a['clé'], 'validate'))) {
                 continue;

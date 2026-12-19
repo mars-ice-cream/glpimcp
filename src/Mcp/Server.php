@@ -140,7 +140,8 @@ final class Server
             return $is_notification ? null : self::error($id, $e->getCode(), $e->getMessage());
         } catch (Throwable $e) {
             ErrorHandler::logCaughtException($e);
-            return $is_notification ? null : self::error($id, -32603, 'Internal error: ' . $e->getMessage());
+            // Détail dans le journal de GLPI seulement : un message brut peut contenir du SQL, des chemins ou des valeurs
+            return $is_notification ? null : self::error($id, -32603, 'Internal error (détails dans les journaux de GLPI).');
         }
 
         if ($is_notification) {
@@ -214,7 +215,7 @@ final class Server
         } catch (Throwable $e) {
             ErrorHandler::logCaughtException($e);
             Items::flushMessages();
-            $payload = ['erreur' => 'Erreur GLPI : ' . $e->getMessage()];
+            $payload = ['erreur' => "Erreur GLPI pendant l'outil (détails dans les journaux de GLPI, files/_log)."];
             if ($log_read) {
                 AuditLog::read($this->ctx, $tool->name(), $tool->title(), $args, 'échec', $payload, (int) ((hrtime(true) - $t0) / 1e6));
             }

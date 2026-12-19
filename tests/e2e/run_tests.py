@@ -1580,6 +1580,71 @@ def oauth_decouverte_dcr_pkce():
     assert bad.status_code == 400
 
 
+@test
+def revue_catalogue_glpi_sessions_lots_et_erreurs():
+    """Issue #8 : pas de cookie de session pour un appel par jeton, lots JSON-RPC plafonnés, erreurs OAuth locales."""
+    need("admin")
+    r = rpc(TOK["admin"], "tools/list", raw=True)
+    assert r.status_code == 200, r.status_code
+    assert "set-cookie" not in {k.lower() for k in r.headers}, f"cookie de session envoyé : {r.headers.get('Set-Cookie')}"
+    h = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream", "Authorization": "Bearer " + TOK["admin"]}
+    batch = [{"jsonrpc": "2.0", "id": i, "method": "ping"} for i in range(21)]
+    r = requests.post(MCP_URL, headers=h, json=batch, timeout=60)
+    assert r.status_code == 400, f"lot de 21 messages accepté ({r.status_code})"
+    r = requests.post(MCP_URL, headers=h, json=batch[:3], timeout=60)
+    assert r.status_code == 200 and len(r.json()) == 3, r.text[:300]
+    # Erreur d'autorisation OAuth : page locale, jamais de redirection vers une adresse non vérifiée
+    rm = re.search(r'resource_metadata="([^"]+)"', rpc(None, "initialize", raw=True).headers["WWW-Authenticate"]).group(1)
+    prm = requests.get(rm, timeout=30)
+    if prm.status_code == 404:
+        raise Skip("OAuth désactivé")
+    asm_path = up.urlparse(prm.json()["authorization_servers"][0]).path
+    asm = requests.get(BASE + "/.well-known/oauth-authorization-server" + asm_path, timeout=30).json()
+    if not (os.environ.get("GLPI_LOGIN") and os.environ.get("GLPI_PASSWORD")):
+        raise Skip("GLPI_LOGIN / GLPI_PASSWORD non fournis : page d'autorisation non testée")
+    bad = glpi_session().get(asm["authorization_endpoint"] + "?" + up.urlencode({"response_type": "code", "client_id": "client-inconnu",
+                       "redirect_uri": "https://attaquant.example/cb", "code_challenge": "x" * 43, "code_challenge_method": "S256"}),
+                       allow_redirects=False, timeout=30)
+    assert bad.status_code == 400 and "Location" not in bad.headers, (bad.status_code, bad.headers.get("Location"))
+
+
+@test
+def revue_catalogue_glpi_droits():
+    """Issue #8 : habilitations, contexte de configuration, export groupé, recherche, attribution et suivis privés."""
+    need("admin")
+    # Une habilitation existante ne se modifie pas (sinon : changer le profil ou l'entité d'un compte quelconque)
+    pu = db("SELECT id FROM glpi_profiles_users ORDER BY id LIMIT 1")
+    if pu:
+        set_plugin_config("perm_users_groups", 1)
+        try:
+            refused(TOK["admin"], "glpi_update_items", {"items": [{"itemtype": "Profile_User", "id": int(pu[0][0]), "fields": {"profiles_id": 4}}]},
+                    contains="habilitation")
+        finally:
+            set_plugin_config("perm_users_groups", 0)
+    # Contexte de configuration : liste autorisée, quelle que soit la casse
+    set_plugin_config("perm_config", 1)
+    try:
+        for ctx in ("Plugin:GLPIMCP", "plugin:glpimcp", "plugin:autre"):
+            refused(TOK["admin"], "glpi_apply_operations", {"summary": "contexte", "client": "tests", "operations": [
+                {"op": "config", "context": ctx, "values": {"confirm_mode": "never"}}]}, contains="contexte")
+    finally:
+        set_plugin_config("perm_config", 0)
+    # Export groupé : pas de colonne de texte libre ; décompte des tickets calculé avec les droits ligne par ligne
+    refused(TOK["admin"], "glpi_export", {"itemtype": "Ticket", "group_by": "content"})
+    g = ok(TOK["admin"], "glpi_export", {"itemtype": "Ticket", "group_by": "status"})
+    assert "ligne par ligne" in json.dumps(g, ensure_ascii=False), g
+    # Recherche : aucun total « avant droits fins »
+    s = ok(TOK["admin"], "glpi_search", {"itemtype": "Ticket", "limit": 1})
+    assert "total_correspondant_avant_droits_fins" not in s, s.keys()
+    need("selfservice")
+    me = ok(TOK["admin"], "glpi_whoami")["utilisateur"]["id"]
+    refused(TOK["selfservice"], "glpi_ticket_create", {"title": PREFIX + " attribution", "description": "test", "assign_users_id": [me]},
+            contains="attribuer")
+    t = propose_confirm(TOK["selfservice"], "glpi_ticket_create", {"title": PREFIX + " suivi privé", "description": "test"})
+    tid = t["résultats"][0]["id"]
+    refused(TOK["selfservice"], "glpi_ticket_add_followup", {"id": tid, "content": "note interne", "is_private": True}, contains="privés")
+
+
 # ----------------------------------------------------------------------------- exécution
 def cleanup():
     if not TOK.get("admin"):

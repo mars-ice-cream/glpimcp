@@ -34,7 +34,8 @@ class ExportItems extends Tool
     {
         return "Primitive de lecture en masse pour les programmes (rapports, analyses) : renvoie les champs bruts d'un type GLPI, par pages "
             . "(after_id + limit ≤ 1000), avec les mêmes contrôles de droits que glpi_search (profil, entités, droits fins objet par objet, champs secrets exclus). "
-            . "group_by=<champ> renvoie plutôt un décompte par valeur. Un assistant qui répond à une question doit préférer glpi_search.";
+            . "group_by=<champ> renvoie plutôt un décompte par valeur, calculé seulement sur les lignes lisibles (droits vérifiés ligne par ligne "
+            . "quand le type a des droits fins) ; pas de regroupement sur un texte libre. Un assistant qui répond à une question doit préférer glpi_search.";
     }
 
     public function isAvailable(Context $ctx): bool
@@ -91,20 +92,46 @@ class ExportItems extends Tool
             }
         }
 
-        // Décompte par valeur (droits : profil + entités ; pas de contrôle objet par objet)
+        // Décompte par valeur : il ne compte que des lignes que l'appelant pourrait lire une à une
         if (!empty($args['group_by'])) {
             $g = (string) $args['group_by'];
             if (!isset($columns[$g]) || in_array($g, Items::SECRET_FIELDS, true)) {
                 throw new ToolException("Champ de regroupement inconnu « {$g} ».");
             }
-            if (!$item->isEntityAssign() && !$this->isSafeForAggregate($item)) {
-                throw new ToolException("Décompte non disponible pour " . $item::class . " (droits vérifiés objet par objet) : utiliser la lecture par pages.");
+            // Jamais de texte libre comme clé de regroupement (contenu de ticket, commentaire…)
+            $type = strtolower((string) ($columns[$g]['Type'] ?? ''));
+            if (str_contains($type, 'text') || str_contains($type, 'blob') || in_array($g, ['content', 'comment', 'description'], true)) {
+                throw new ToolException("Regroupement impossible sur « {$g} » (texte libre) : utilise un champ de type liste, date ou nombre.");
             }
             $out = [];
-            foreach ($DB->request(['SELECT' => ["$table.$g AS v", 'COUNT' => "$table.id AS n"], 'FROM' => $table, 'WHERE' => $where, 'GROUPBY' => "$table.$g", 'LIMIT' => 20000]) as $r) {
-                $out[] = ['valeur' => $r['v'], 'nombre' => (int) $r['n']];
+            if ($this->aggregatesWithoutPerRecordRights($item)) {
+                // Visibilité = profil + entités : le décompte SQL ne compte que des lignes lisibles
+                foreach ($DB->request(['SELECT' => ["$table.$g AS v", 'COUNT' => "$table.id AS n"], 'FROM' => $table, 'WHERE' => $where, 'GROUPBY' => "$table.$g", 'LIMIT' => 20000]) as $r) {
+                    $out[] = ['valeur' => $r['v'], 'nombre' => (int) $r['n']];
+                }
+                return ['itemtype' => $item::class, 'regroupement' => $g, 'décomptes' => $out];
             }
-            return ['itemtype' => $item::class, 'regroupement' => $g, 'décomptes' => $out];
+            // Droits fins par objet (tickets « mes tickets », suivis privés, éléments liés…) : compté ligne par ligne
+            $counts = [];
+            $scanned = 0;
+            foreach ($DB->request(['FROM' => $table, 'WHERE' => $where, 'ORDER' => "$table.id ASC", 'LIMIT' => self::AGGREGATE_SCAN_MAX + 1]) as $r) {
+                if (++$scanned > self::AGGREGATE_SCAN_MAX) {
+                    break;
+                }
+                /** @var CommonDBTM $o */
+                $o = new ($item::class)();
+                $o->fields = $r;
+                if (!$o->canViewItem()) {
+                    continue;
+                }
+                $k = (string) ($r[$g] ?? '');
+                $counts[$k] = ($counts[$k] ?? 0) + 1;
+            }
+            foreach ($counts as $v => $n) {
+                $out[] = ['valeur' => $v, 'nombre' => $n];
+            }
+            return ['itemtype' => $item::class, 'regroupement' => $g, 'décomptes' => $out, 'contrôle' => 'droits vérifiés ligne par ligne']
+                + ($scanned > self::AGGREGATE_SCAN_MAX ? ['tronqué' => 'au-delà de ' . self::AGGREGATE_SCAN_MAX . ' lignes : affine les filtres'] : []);
         }
 
         $after = max(-1, (int) ($args['after_id'] ?? -1));
@@ -144,9 +171,20 @@ class ExportItems extends Tool
         ];
     }
 
-    /** Types de liaison dont la visibilité découle du profil (pas de droits fins par objet) */
-    private function isSafeForAggregate(CommonDBTM $item): bool
+    /** Lignes lues au plus pour un décompte vérifié ligne par ligne */
+    private const AGGREGATE_SCAN_MAX = 20000;
+
+    /**
+     * Le décompte SQL n'est sûr que si la visibilité d'une ligne ne dépend que du profil et des entités :
+     * canViewItem() hérité tel quel de CommonDBTM (ou des listes déroulantes), et type rattaché aux entités
+     * (sinon aucun critère d'entité ne s'applique). Tickets, problèmes, changements, suivis, liaisons… : non.
+     */
+    private function aggregatesWithoutPerRecordRights(CommonDBTM $item): bool
     {
-        return in_array($item::class, ['Item_SoftwareVersion', 'Item_Ticket', 'Item_Problem', 'Contract_Item', 'Appliance_Item'], true);
+        if (!$item->isEntityAssign()) {
+            return false;
+        }
+        $declaring = (new \ReflectionMethod($item, 'canViewItem'))->getDeclaringClass()->getName();
+        return in_array($declaring, [CommonDBTM::class, \CommonDropdown::class, \CommonTreeDropdown::class], true);
     }
 }

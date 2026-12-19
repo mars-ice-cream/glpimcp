@@ -48,6 +48,10 @@ class TicketAddFollowup extends Tool
     {
         $itemtype = (string) ($args['itemtype'] ?? 'Ticket');
         $parent = Items::load($itemtype, (int) self::requireArg($args, 'id'), READ);
+        // Comme dans GLPI : écrire un suivi privé suppose de pouvoir voir les suivis privés
+        if (!empty($args['is_private']) && !\Session::haveRight('followup', \ITILFollowup::SEEPRIVATE)) {
+            throw new \GlpiPlugin\Glpimcp\Mcp\ToolException("Ton profil ne voit pas les suivis privés : il ne peut pas en écrire (droit « Suivis : voir les privés » requis).");
+        }
         $warn = empty($args['is_private']) ? \GlpiPlugin\Glpimcp\Tickets\LanguageCheck::languageWarning($parent, (string) $args['content']) : null;
         $result = PendingActions::propose($ctx, $this->name(), sprintf(!empty($args['is_private']) ? __('Private follow-up on %s', 'glpimcp') : __('Public follow-up on %s', 'glpimcp'), $parent->getNameID()), [[
             'op'       => 'add',

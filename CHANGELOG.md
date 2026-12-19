@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.11.1 — 2026-12-19
+Corrections de la revue de sécurité du catalogue GLPI (issue #8, revue de la 1.7.0 par l'équipe GLPI).
+- **Sessions** : les routes sans état (`/mcp`, jeton et enregistrement OAuth, `.well-known`) sont déclarées au
+  démarrage du plugin, avant l'ouverture de la session PHP : plus aucun cookie de session pour un appel par jeton.
+- **Habilitations** : modifier une habilitation existante (profil d'un utilisateur) est refusé ; en créer ou en
+  supprimer une, ou gérer l'appartenance à un groupe, exige d'avoir plus de droits que le compte visé.
+- **Export groupé** (`group_by`) : comptage ligne par ligne avec les droits fins de GLPI quand le type en a
+  (tickets, etc.), colonnes de texte libre refusées.
+- **Recherche** : plus de total « avant droits fins » (il révélait l'existence d'objets non visibles).
+- **Formulaires** : création refusée dans une entité hors du périmètre du compte.
+- **OAuth** : erreurs d'autorisation affichées localement (plus de redirection vers une adresse non vérifiée) ;
+  métadonnées client (client_id en URL) : récupérations limitées, adresses IPv6 internes refusées, même message
+  pour tous les échecs.
+- **Lots JSON-RPC** : 20 messages au plus, chacun compté dans la limite de requêtes du jeton.
+- **Compteurs** : clés validées avant la requête SQL atomique.
+- **Désinstallation** : tout le contexte de configuration du plugin est supprimé.
+- **Règles** : `glpi_rule_list` ne montre que les règles des entités visibles.
+- **Configuration** : seuls les contextes `core` et `inventory` sont modifiables (liste autorisée, sensible à la casse).
+- **Tickets** : attribuer à la création exige le droit « Attribuer » (ou « S'attribuer » pour soi), et les champs en
+  lecture seule du gabarit ITIL sont respectés ; un suivi privé exige le droit de voir les suivis privés.
+- **Divers** : erreurs internes renvoyées sans message brut (détail dans les journaux de GLPI) ; le nom d'un autre
+  utilisateur n'est donné par `glpi_project_my_tasks` que s'il est visible ; `glpimcp.xml` ne liste plus que les
+  versions publiées.
+
 ## 1.11.0 — 2026-12-19
 Version complète, sans version payante : tout ce qui était réservé à une diffusion privée est inclus.
 - **Outils avancés** (14) et **commandes rapides** (7) : paramétrage guidé, catalogue logiciel, formulaires,

@@ -35,7 +35,12 @@ final class RateLimiter
     {
         global $DB;
         $win ??= intdiv(time(), $window);
-        $k = $DB->escape(mb_substr($key, 0, 100));
+        // La requête atomique ci-dessous n'existe pas dans le constructeur de requêtes de GLPI : seule une clé de forme
+        // fixe (préfixe interne + identifiant, adresse IP) peut y être interpolée, et les nombres sont des entiers
+        self::assertKey($key);
+        $k = $DB->escape($key);
+        $window = (int) $window;
+        $win = (int) $win;
         $exp = ($win + 1) * $window;
         $table = self::TABLE;
         $by = (int) $by;
@@ -47,6 +52,14 @@ final class RateLimiter
             $DB->delete($table, ['exp' => ['<', time() - 60]]);
         }
         return $value;
+    }
+
+    /** Clé de compteur : préfixe interne en minuscules, puis identifiants, chiffres et adresse IP (v4 ou v6) seulement */
+    public static function assertKey(string $key): void
+    {
+        if (!preg_match('/^[a-z]+:[A-Za-z0-9.:]{1,90}$/', $key)) {
+            throw new \InvalidArgumentException('Clé de compteur invalide.');
+        }
     }
 
     public static function peek(string $key, int $window): int

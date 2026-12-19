@@ -237,5 +237,21 @@ check('jeton : lecture générique refusée', \GlpiPlugin\Glpimcp\Token::canView
 check('jeton : add() hors du plugin refusé', (new \GlpiPlugin\Glpimcp\Token())->prepareInputForAdd(['users_id' => 2]), false);
 check('jeton : add() du plugin accepté', \GlpiPlugin\Glpimcp\Token::internal(fn() => (new \GlpiPlugin\Glpimcp\Token())->prepareInputForAdd(['users_id' => 2])), ['users_id' => 2]);
 
+echo "Clés des compteurs (requête SQL atomique)\n";
+$key = function (string $k): string {
+    try {
+        \GlpiPlugin\Glpimcp\Mcp\RateLimiter::assertKey($k);
+        return 'OK';
+    } catch (\InvalidArgumentException) {
+        return 'REFUSÉ';
+    }
+};
+foreach (['req:t12', 'w:u3', 'w:cclaude.ai', 'dcr:ip:203.0.113.9', 'dcr:ip:2001:db8::1', 'dcr:all', 'cimd:all', 'alert:client42'] as $k) {
+    check("clé $k", $key($k), 'OK');
+}
+foreach (["req:t1' OR 1=1 -- ", 'REQ:t1', "w:u1\\", 'w:u1`', str_repeat('a', 120)] as $k) {
+    check('clé refusée ' . substr($k, 0, 20), $key($k), 'REFUSÉ');
+}
+
 echo "\n$pass réussi(s), $fail échec(s)\n";
 exit($fail ? 1 : 0);
