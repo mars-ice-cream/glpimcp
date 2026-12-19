@@ -83,6 +83,12 @@ jobs:
           git clone -q --depth 1 --branch v1-initial https://github.com/mars-ice-cream/vulnwatch "$RUNNER_TEMP/vulnwatch" \
             || git clone -q --depth 1 https://github.com/mars-ice-cream/vulnwatch "$RUNNER_TEMP/vulnwatch" || true
           echo "VULNWATCH_DIR=$RUNNER_TEMP/vulnwatch" >> "$GITHUB_ENV"
+      - name: Plugin SecIncident (GLPI 12)
+        if: startsWith(matrix.glpi, '12')
+        run: |
+          if git clone -q --depth 1 https://github.com/mars-ice-cream/secincident "$RUNNER_TEMP/secincident"; then
+            echo "SECINCIDENT_DIR=$RUNNER_TEMP/secincident" >> "$GITHUB_ENV"
+          fi
       - name: Plugin Gestion des commandes (version adaptée à GLPI 11 ou 12)
         run: |
           tag=$([ "${GLPI_VERSION%%.*}" = "12" ] && echo 2.13.0 || echo 2.12.12)

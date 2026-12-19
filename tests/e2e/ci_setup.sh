@@ -92,6 +92,24 @@ if [ -n "${VULNWATCH_DIR:-}" ]; then
   "${CONSOLE[@]}" cache:clear > /dev/null
 fi
 
+# Plugin SecIncident (facultatif) : SECINCIDENT_DIR=/chemin/vers/secincident (GLPI 12 seulement pour la 2.x).
+# Super-Admin et Admin : tous les droits SecIncident ; type d'action « Incidents de sécurité » activé pour l'assistant.
+if [ -n "${SECINCIDENT_DIR:-}" ]; then
+  echo "== SecIncident : installation"
+  rm -rf "$GLPI/plugins/secincident"
+  mkdir -p "$GLPI/plugins/secincident"
+  tar -C "$SECINCIDENT_DIR" --exclude=.git -cf - . | tar -C "$GLPI/plugins/secincident" -xf -
+  if { "${CONSOLE[@]}" plugin:install secincident --username=glpi && "${CONSOLE[@]}" plugin:activate secincident; } > "$WORK/secincident-install.log" 2>&1; then
+    mysql -h"$DB_HOST" -P"$DB_PORT" -u"$DB_USER" ${DB_PASSWORD:+-p"$DB_PASSWORD"} "$DB_NAME" \
+      -e "UPDATE glpi_profilerights SET rights=29727 WHERE profiles_id IN (3, 4) AND name='plugin_secincident_incident'"
+    "${CONSOLE[@]}" config:set --context=plugin:glpimcp perm_security 1 > /dev/null
+    "${CONSOLE[@]}" cache:clear > /dev/null
+  else
+    echo "(SecIncident ne s'installe pas sur GLPI $GLPI_VERSION : ses tests seront ignorés)"; grep -m1 -i "error" "$WORK/secincident-install.log" || true
+    rm -rf "$GLPI/plugins/secincident"
+  fi
+fi
+
 # Plugin Gestion des commandes (facultatif) : ORDER_DIR=/chemin/vers/order (avec son dossier vendor : composer install --no-dev).
 # Circuit de validation et génération du matériel activés ; Admin : tous les droits ; Technicien : créer, modifier,
 # réceptionner, sans le droit de valider. Un fournisseur, un budget et deux références avec leur prix.
