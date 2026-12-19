@@ -65,6 +65,11 @@ $line(Profile::getTypeName(1), $log['profiles_id'] ? htmlescape(Dropdown::getDro
 $line(__('Tool', 'glpimcp'), '<code>' . htmlescape($log['tool']) . '</code>');
 $line(__('Status'), '<span class="badge ' . $badge . '">' . htmlescape(LogView::statusLabel((string) $log['status'])) . '</span>');
 $line(__('Summary', 'glpimcp'), htmlescape($log['summary']));
+$backup = \GlpiPlugin\Glpimcp\Backup::items($log);
+if ($backup !== []) {
+    $line(__('Backup of what was deleted', 'glpimcp'), '<a class="btn btn-sm btn-outline-primary" href="' . htmlescape(\GlpiPlugin\Glpimcp\Backup::url($id)) . '"><i class="ti ti-file-download me-1"></i>'
+        . sprintf(__('Download CSV (%d item(s))', 'glpimcp'), count($backup)) . '</a>');
+}
 if ((int) $log['rollback_of']) {
     $line(__('Undoes', 'glpimcp'), '<a href="' . htmlescape(LogView::url((int) $log['rollback_of'])) . '">#' . (int) $log['rollback_of'] . '</a>');
 }

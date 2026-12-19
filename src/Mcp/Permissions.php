@@ -25,6 +25,7 @@ final class Permissions
         'items'        => ['Create and update items', 'Hardware, locations, categories, statuses, contracts, entities, calendars, SLA…', 1],
         'security'     => ['Security incidents (SecIncident)', 'Declare an incident, add to its timeline and IOCs, update remediation tasks. Never deletion or closing', 0],
         'vulnwatch'    => ['Vulnerability watch (VulnWatch)', 'Create or complete campaign tickets from alerts, set the criticality and exposure of an asset', 1],
+        'orders'       => ['Orders (Order plugin)', 'Prepare orders and their lines, request or give their approval, record deliveries and bills', 1],
         'projects'     => ['Projects', 'Create and update project tasks, their team and their links to tickets', 1],
         'delete'       => ['Move to trash', 'Move items to the trash (can be restored)', 1],
         'purge'        => ['Delete permanently', 'Irreversible deletion (except undoing an AI action)', 0],
@@ -52,6 +53,8 @@ final class Permissions
         'glpi_secincident_declare' => 'security', 'glpi_secincident_add_event' => 'security',
         'glpi_secincident_add_iocs' => 'security', 'glpi_secincident_task_update' => 'security',
         'glpi_vulnwatch_campaign' => 'vulnwatch', 'glpi_vulnwatch_asset_context' => 'vulnwatch',
+        'glpi_order_create' => 'orders', 'glpi_order_update' => 'orders', 'glpi_order_workflow' => 'orders',
+        'glpi_order_receive' => 'orders', 'glpi_order_bill' => 'orders', 'glpi_order_link_items' => 'orders', 'glpi_order_set_warranty' => 'orders',
     ];
 
     /** Outils toujours disponibles : savoir qui l'on est, voir et annuler ses propositions */
@@ -291,6 +294,7 @@ final class Permissions
             'vulnwatch_campaign'    => ['vulnwatch', 'tickets'],
             'vulnwatch_context', 'vulnwatch_campaign_restore' => ['vulnwatch'],
             'software_merge', 'software_unmerge' => ['software'],
+            \GlpiPlugin\Glpimcp\Integrations\OrderPlugin::OP => ['orders'],
             'add', 'update', 'restore' => [self::typeCategory((string) ($op['itemtype'] ?? ''))],
             'delete'                => array_values(array_unique([
                 self::isPurge($op) ? 'purge' : 'delete',
@@ -335,6 +339,7 @@ final class Permissions
             str_starts_with($short, 'Rule')              => 'rules',
             in_array($short, self::PROJECTS, true)       => 'projects',
             stripos($short, 'GlpiPlugin\\Secincident\\') === 0 => 'security',
+            stripos($short, 'PluginOrder') === 0         => 'orders',
             str_starts_with($short, 'Glpi\\Form\\')      => 'forms_design',
             $short === 'Software'                        => 'items',
             default                                      => 'items',
@@ -395,6 +400,7 @@ final class Permissions
         }
         \GlpiPlugin\Glpimcp\Integrations\SecIncident::assertOps($ops);
         \GlpiPlugin\Glpimcp\Integrations\VulnWatch::assertOps($ops);
+        \GlpiPlugin\Glpimcp\Integrations\OrderPlugin::assertOps($ops, $tool);
         $blocked = [];
         foreach ($ops as $op) {
             foreach (self::categoriesOf($op) as $cat) {

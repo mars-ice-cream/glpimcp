@@ -222,7 +222,7 @@ def protocole_et_authentification():
     for t in ("glpi_whoami", "glpi_search", "glpi_confirm_action", "glpi_export", "glpi_apply_operations", "glpi_system_facts"):
         assert t in tools, f"outil {t} absent"
     for t in ("glpi_setup_apply_plan", "glpi_software_audit", "glpi_impact_build", "glpi_form_create"):
-        assert t not in tools, f"outil premium {t} présent dans le socle"
+        assert t in tools, f"outil avancé {t} absent"
 
 
 @test
@@ -912,7 +912,7 @@ def interface_en_francais_et_en_anglais():
     try:
         for lang, (page_text, title, category) in expected.items():
             db(f"UPDATE glpi_users SET language='{lang}' WHERE id={uid}")
-            page = glpi_session().get(BASE + "/plugins/glpimcp/front/config.form.php", timeout=30)
+            page = glpi_session().get(BASE + "/plugins/glpimcp/front/config.form.php?tab=tools", timeout=30)
             assert page_text in page.text, f"{lang} : « {page_text} » absent de la page d'administration"
             titles = {t["name"]: t.get("title") for t in rpc(TOK["admin"], "tools/list")["tools"]}
             assert titles.get("glpi_whoami") == title, f"{lang} : titre d'outil {titles.get('glpi_whoami')!r}"
@@ -1113,6 +1113,370 @@ def vulnwatch_si_le_plugin_est_actif():
         assert "glpi_vulnwatch_campaign" not in names and "glpi_vulnwatch_findings" in names, sorted(n for n in names if "vuln" in n)
     finally:
         set_plugin_config("perm_vulnwatch", "1")
+
+
+@test
+def administration_en_onglets():
+    """Administration en onglets : chaque onglet s'ouvre seul, avec ses réglages, et l'URL garde l'onglet."""
+    s = glpi_session()
+    expected = {"general": 'name="log_reads"', "access": 'name="token_creation"', "tools": 'name="perm_orders"',
+                "clients": 'name="state"', "journal": 'name="kind"'}
+    for tab, marker in expected.items():
+        page = s.get(BASE + f"/plugins/glpimcp/front/config.form.php?tab={tab}", timeout=30)
+        assert page.status_code == 200 and "nav-tabs" in page.text, (tab, page.status_code)
+        assert marker in page.text, f"onglet {tab} : {marker} absent"
+        for other, m in expected.items():
+            if other != tab:
+                assert m not in page.text, f"onglet {tab} : contenu de l'onglet {other} affiché aussi"
+
+
+@test
+def page_de_validation_des_actions_sensibles():
+    """Chaque utilisateur a une page qui liste SES actions en attente d'approbation (menu Outils), jamais celles des autres."""
+    need("admin")
+    w = ok(TOK["admin"], "glpi_whoami")
+    if any(x in w["types_d_actions_désactivés_par_l_admin"] for x in ("Supprimer définitivement", "Delete permanently")):
+        raise Skip("« Supprimer définitivement » désactivé sur ce GLPI")
+    r = propose_confirm(TOK["admin"], "glpi_create_items", {"items": [{"itemtype": "Computer", "fields": {"name": PREFIX + " à valider"}}]})
+    lid = r["résultats"][0]["id"]
+    journal_ids.remove(r["journal_id"])
+    p = ok(TOK["admin"], "glpi_delete_items", {"items": [{"itemtype": "Computer", "id": lid, "purge": True}]})
+    assert p["statut"] == "en_attente_d_approbation_humaine", p
+    uuid = up.parse_qs(up.urlparse(p["approbation_humaine"]["url"]).query)["uuid"][0]
+    s = glpi_session()
+    page = s.get(BASE + "/plugins/glpimcp/front/approval.php", timeout=30)
+    assert page.status_code == 200 and uuid in page.text, "action en attente absente de la page de validation"
+    home = s.get(BASE + "/front/central.php", timeout=30)
+    assert "plugins/glpimcp/front/approval.php" in home.text, "page de validation absente du menu"
+    if os.environ.get("DUAL_LOGIN"):
+        other = glpi_session(os.environ["DUAL_LOGIN"], os.environ["DUAL_PASSWORD"]).get(BASE + "/plugins/glpimcp/front/approval.php", timeout=30)
+        assert other.status_code == 200 and uuid not in other.text, "action d'un autre compte visible"
+    approve(s, p["approbation_humaine"]["url"], decision="reject")
+    refused(TOK["admin"], "glpi_confirm_action", {"confirmation_id": p["confirmation_id"]})
+    assert db_count(f"SELECT COUNT(*) FROM glpi_computers WHERE id={lid}") == 1, "action refusée exécutée"
+    propose_confirm(TOK["admin"], "glpi_delete_items", {"items": [{"itemtype": "Computer", "id": lid}]})
+    journal_ids.pop()
+
+
+@test
+def journal_consultations_recherche_pagination():
+    """Les lectures sont journalisées (type « lecture », statut « lu ») ; journal filtrable et paginé au-delà de 200."""
+    need("admin")
+    marker = "LECT" + STAMP
+    for _ in range(30):
+        ok(TOK["admin"], "glpi_search", {"itemtype": "Location", "query": marker})
+    assert db_count(f"SELECT COUNT(*) FROM glpi_plugin_glpimcp_logs WHERE kind='lecture' AND status='lu' AND summary LIKE '%{marker}%'") == 30
+    assert db_count(f"SELECT COUNT(*) FROM glpi_plugin_glpimcp_logs WHERE kind='modification' AND summary LIKE '%{marker}%'") == 0
+    s = glpi_session()
+    base = BASE + "/plugins/glpimcp/front/config.form.php"
+    p1 = s.get(base, params={"tab": "journal", "q": marker, "kind": "lecture", "n": 25}, timeout=30).text
+    assert re.search(r"1–25\D+30", p1), "pagination : première page attendue (1–25 sur 30)"
+    p2 = s.get(base, params={"tab": "journal", "q": marker, "kind": "lecture", "n": 25, "p": 2}, timeout=30).text
+    assert re.search(r"26–30\D+30", p2), "pagination : deuxième page attendue (26–30 sur 30)"
+    none = s.get(base, params={"tab": "journal", "q": marker, "kind": "modification"}, timeout=30).text
+    assert re.search(r"0–0\D+0", none), "filtre par type ignoré"
+    # Historique IA : modifications seules par défaut, lectures sur demande
+    h = ok(TOK["admin"], "glpi_ai_history", {"include_reads": True, "limit": 50})
+    assert marker in json.dumps(h, ensure_ascii=False), "lectures absentes de l'historique avec include_reads"
+    set_plugin_config("log_reads", "0")
+    try:
+        ok(TOK["admin"], "glpi_search", {"itemtype": "Location", "query": marker + "-off"})
+        assert db_count(f"SELECT COUNT(*) FROM glpi_plugin_glpimcp_logs WHERE summary LIKE '%{marker}-off%'") == 0, "lecture journalisée malgré le réglage"
+    finally:
+        set_plugin_config("log_reads", "1")
+
+
+@test
+def sauvegarde_csv_des_suppressions():
+    """Avant chaque suppression, les champs sont copiés ; CSV téléchargeable par l'auteur et les admins seulement."""
+    need("admin")
+    r = propose_confirm(TOK["admin"], "glpi_create_items", {"items": [{"itemtype": "Computer", "fields": {"name": PREFIX + " commentaire ; avec point-virgule", "comment": "=SOMME(1)"}}]})
+    lid = r["résultats"][0]["id"]
+    journal_ids.remove(r["journal_id"])
+    d = propose_confirm(TOK["admin"], "glpi_delete_items", {"items": [{"itemtype": "Computer", "id": lid}]})
+    journal_ids.pop()
+    bk = d.get("sauvegarde_csv") or {}
+    assert bk.get("url") and bk.get("éléments") == 1, d
+    s = glpi_session()
+    csv_r = s.get(bk["url"], timeout=30)
+    assert csv_r.status_code == 200 and "text/csv" in csv_r.headers.get("Content-Type", ""), (csv_r.status_code, csv_r.headers.get("Content-Type"))
+    body = csv_r.content.decode("utf-8-sig")
+    assert csv_r.content.startswith(b"\xef\xbb\xbf"), "BOM UTF-8 absent (Excel)"
+    assert "'=SOMME(1)" in body and ";=SOMME" not in body, "formule non neutralisée"
+    assert "commentaire ; avec point-virgule" in body and ";" in body.splitlines()[0], "CSV inattendu"
+    if os.environ.get("SELF_LOGIN"):
+        other = glpi_session(os.environ["SELF_LOGIN"], os.environ["SELF_PASSWORD"]).get(bk["url"], timeout=30)
+        assert "text/csv" not in other.headers.get("Content-Type", ""), "CSV téléchargeable par un autre compte"
+    anon = requests.get(bk["url"], headers={"Authorization": "Bearer " + TOK["admin"]}, timeout=30)
+    assert "text/csv" not in anon.headers.get("Content-Type", ""), "CSV téléchargeable avec le seul jeton MCP"
+    log = s.get(BASE + "/plugins/glpimcp/front/log.form.php", params={"id": d["journal_id"]}, timeout=30).text
+    assert "backup.php?id=" in log, "bouton de téléchargement absent de la fiche du journal"
+
+
+@test
+def cles_api_creees_par_l_administrateur():
+    """Réglage « création des clés » : en mode administrateur, un utilisateur ne crée plus sa clé ; l'admin la crée pour lui."""
+    need("admin")
+    if not (os.environ.get("SELF_LOGIN") and DB_CLI):
+        raise Skip("compte Self-Service ou DB_CLI absent")
+    self_uid = db(f"SELECT id FROM glpi_users WHERE name='{os.environ['SELF_LOGIN']}'")[0][0]
+    before = db_count(f"SELECT COUNT(*) FROM glpi_plugin_glpimcp_tokens WHERE users_id={self_uid}")
+    admin_post("/plugins/glpimcp/front/config.form.php", {"update_access": "1", "access_mode": "all", "token_creation": "admin"})
+    try:
+        u = glpi_session(os.environ["SELF_LOGIN"], os.environ["SELF_PASSWORD"])
+        pref = u.get(BASE + "/front/preference.php", timeout=30)
+        u.post(BASE + "/plugins/glpimcp/front/token.form.php", data={**csrf(pref.text), "generate": "1", "name": "refusée", "days": "1"}, timeout=30)
+        assert db_count(f"SELECT COUNT(*) FROM glpi_plugin_glpimcp_tokens WHERE users_id={self_uid}") == before, "clé créée par l'utilisateur malgré le réglage"
+        s = glpi_session()
+        page = s.get(BASE + f"/front/user.form.php?id={self_uid}", timeout=30)
+        r = reauth_replay(s, s.post(BASE + "/plugins/glpimcp/front/token.form.php",
+                                    data={**csrf(page.text), "generate": "1", "for_users_id": str(self_uid), "name": PREFIX + " admin", "days": "1"}, timeout=30))
+        assert r.status_code < 400, r.status_code
+        assert db_count(f"SELECT COUNT(*) FROM glpi_plugin_glpimcp_tokens WHERE users_id={self_uid} AND name='{PREFIX} admin'") == 1, "clé non créée par l'administrateur"
+        assert db_count(f"SELECT COUNT(*) FROM glpi_plugin_glpimcp_logs WHERE summary LIKE '%clé API créée par l%'") >= 1, "création non journalisée"
+    finally:
+        admin_post("/plugins/glpimcp/front/config.form.php", {"update_access": "1", "access_mode": "all", "token_creation": "self"})
+        db(f"DELETE FROM glpi_plugin_glpimcp_tokens WHERE users_id={self_uid} AND name='{PREFIX} admin'")
+
+
+@test
+def langues_des_sites():
+    """Belgique, Pays-Bas, Allemagne, Italie, Portugal, Espagne : titres d'outils dans la langue du compte."""
+    need("admin")
+    if not DB_CLI:
+        raise Skip("DB_CLI non fourni")
+    uid = ok(TOK["admin"], "glpi_whoami")["utilisateur"]["id"]
+    old = db(f"SELECT IFNULL(language, '-') FROM glpi_users WHERE id={uid}")[0][0]
+    english = "Who am I in GLPI?"
+    try:
+        seen = {}
+        for lang in ("fr_BE", "nl_NL", "nl_BE", "de_DE", "it_IT", "pt_PT", "es_ES"):
+            db(f"UPDATE glpi_users SET language='{lang}' WHERE id={uid}")
+            title = {t["name"]: t.get("title") for t in rpc(TOK["admin"], "tools/list")["tools"]}["glpi_whoami"]
+            assert title and title != english, f"{lang} : titre non traduit ({title!r})"
+            seen[lang] = title
+        assert len(set(seen.values())) >= 5, seen
+    finally:
+        db(f"UPDATE glpi_users SET language={'NULL' if old == '-' else repr(old)} WHERE id={uid}")
+
+
+@test
+def outils_avances_lecture_et_commandes_rapides():
+    """Outils avancés (paramétrage, logiciels, tickets, formulaires, impact) et commandes rapides (prompts MCP)."""
+    need("admin", "selfservice")
+    for name, args, key in [("glpi_setup_questionnaire", {}, "mode_d_emploi"), ("glpi_setup_audit", {}, "checklist"),
+                            ("glpi_software_audit", {}, "synthèse"), ("glpi_ticket_check", {}, "tickets_contrôlés"),
+                            ("glpi_form_audit", {}, "nb_formulaires"), ("glpi_impact_risks", {}, None)]:
+        res = ok(TOK["admin"], name, args)
+        assert key is None or key in res, (name, list(res)[:8])
+    prompts = [p["name"] for p in rpc(TOK["admin"], "prompts/list")["prompts"]]
+    for p in ("premier_parametrage", "audit_glpi", "creer_formulaire", "nettoyer_logiciels", "cartographier_dependances", "audit_infrastructure", "revue_qualite_tickets"):
+        assert p in prompts, f"commande rapide {p} absente"
+    msg = rpc(TOK["admin"], "prompts/get", {"name": "audit_glpi", "arguments": {}})
+    assert msg["messages"] and "glpi_setup_audit" in json.dumps(msg, ensure_ascii=False), msg
+    ss = tool_names(TOK["selfservice"])
+    assert "glpi_setup_apply_plan" not in ss and "glpi_software_normalize" not in ss, "outils avancés d'écriture visibles en Self-Service"
+
+
+@test
+def outils_avances_plan_de_parametrage_et_impact():
+    """Plan de paramétrage (lieux, groupes, statuts) et dépendances d'impact : aperçu, confirmation, annulation."""
+    need("admin")
+    plan = {"summary": "plan de test", "locations": [{"ref": "l1", "name": PREFIX + " Siège"}, {"name": PREFIX + " Atelier", "parent": "l1"}],
+            "states": [{"name": PREFIX + " En stock"}]}
+    r = propose_confirm(TOK["admin"], "glpi_setup_apply_plan", plan)
+    journal_ids.remove(r["journal_id"])
+    assert db_count(f"SELECT COUNT(*) FROM glpi_locations WHERE name LIKE '{PREFIX} %' AND (name LIKE '%Siège' OR name LIKE '%Atelier')") == 2
+    parent = db(f"SELECT locations_id FROM glpi_locations WHERE name='{PREFIX} Atelier'")[0][0]
+    assert parent != "0", "hiérarchie des lieux non respectée"
+    assert db_count(f"SELECT COUNT(*) FROM glpi_states WHERE name='{PREFIX} En stock'") == 1
+    u = ok(TOK["admin"], "glpi_rollback_action", {"log_id": r["journal_id"]})
+    ok(TOK["admin"], "glpi_confirm_action", {"confirmation_id": u["confirmation_id"]})
+    assert db_count(f"SELECT COUNT(*) FROM glpi_locations WHERE name LIKE '{PREFIX} %' AND (name LIKE '%Siège' OR name LIKE '%Atelier')") == 0, "plan non annulé"
+    # Impact : deux ordinateurs, un lien, interrogation, annulation
+    c = propose_confirm(TOK["admin"], "glpi_create_items", {"items": [{"itemtype": "Computer", "fields": {"name": PREFIX + " srv-a"}}, {"itemtype": "Computer", "fields": {"name": PREFIX + " srv-b"}}]})
+    journal_ids.remove(c["journal_id"])
+    a, b = (x["id"] for x in c["résultats"])
+    i = propose_confirm(TOK["admin"], "glpi_impact_build", {"summary": "lien de test", "deduce": False,
+                                                            "add_links": [{"source": {"itemtype": "Computer", "id": a}, "impacted": [{"itemtype": "Computer", "id": b}], "provenance": "test"}]})
+    journal_ids.remove(i["journal_id"])
+    q = ok(TOK["admin"], "glpi_impact_query", {"itemtype": "Computer", "id": a})
+    assert PREFIX + " srv-b" in json.dumps(q, ensure_ascii=False), q
+    u = ok(TOK["admin"], "glpi_rollback_action", {"log_id": i["journal_id"]})
+    ok(TOK["admin"], "glpi_confirm_action", {"confirmation_id": u["confirmation_id"]})
+    assert db_count(f"SELECT COUNT(*) FROM glpi_impactrelations WHERE itemtype_source='Computer' AND items_id_source={a}") == 0, "lien d'impact non annulé"
+    u = ok(TOK["admin"], "glpi_rollback_action", {"log_id": c["journal_id"]})
+    ok(TOK["admin"], "glpi_confirm_action", {"confirmation_id": u["confirmation_id"]})
+
+
+@test
+def commandes_si_le_plugin_est_actif():
+    """Plugin Gestion des commandes : catalogue et prix fournisseur, commande en brouillon avec totaux, modification,
+    validation avec les droits du plugin et approbation humaine, réception qui génère le matériel avec sa garantie,
+    rattachement de matériel déjà inventorié, garanties en lot et suivi, facture, annulations, refus des outils génériques."""
+    need("admin", "tech", "selfservice")
+    if "glpi_order_create" not in tool_names(TOK["admin"]):
+        raise Skip("plugin Gestion des commandes absent, ou pas de droit Commandes pour l'admin")
+    assert not any(n.startswith("glpi_order") for n in tool_names(TOK["selfservice"])), "outils Commandes visibles sans droit"
+    assert "glpi_order_bill" not in tool_names(TOK["tech"]), "facturation visible sans le droit Facture"
+    refs = ok(TOK["admin"], "glpi_order_references", {"q": "E2E PC"})["références"]
+    if not refs or not refs[0]["prix"]:
+        raise Skip("jeu de données Commandes absent (ORDER_DIR)")
+    pc = refs[0]
+    supplier = pc["prix"][0]["fournisseur"]
+    screen = ok(TOK["admin"], "glpi_order_references", {"itemtype": "Monitor", "supplier": supplier})["références"][0]
+    num = PREFIX + " CMD"
+    state = lambda o: db(f"SELECT plugin_order_orderstates_id FROM glpi_plugin_order_orders WHERE id={o}")[0][0]
+
+    # Création : prix fournisseur par défaut, totaux, rien en base avant confirmation
+    p = ok(TOK["tech"], "glpi_order_create", {"num_order": num, "supplier": supplier, "tax": "20", "budget": "E2E Budget informatique",
+                                             "lines": [{"reference": pc["id"], "quantity": 2}, {"reference": screen["id"], "quantity": 3, "discount": 10}]})
+    prev = p["aperçu"][0]
+    assert prev["total_lignes_HT"] == 2202.73 and prev["total_lignes_TTC"] == 2643.28, prev
+    assert db_count(f"SELECT COUNT(*) FROM glpi_plugin_order_orders WHERE num_order='{num}'") == 0, "commande créée dès l'aperçu"
+    r = ok(TOK["tech"], "glpi_confirm_action", {"confirmation_id": p["confirmation_id"]})
+    oid = r["résultats"][0]["commande"]["id"]
+    assert db_count(f"SELECT COUNT(*) FROM glpi_plugin_order_orders_items WHERE plugin_order_orders_id={oid}") == 5
+    refused(TOK["tech"], "glpi_order_create", {"num_order": num + "b", "supplier": supplier, "lines": [{"reference": "inexistante"}]}, contains="introuvable")
+
+    # Les outils génériques ne touchent pas au cycle de vie
+    refused(TOK["admin"], "glpi_update_items", {"items": [{"itemtype": "PluginOrderOrder", "id": oid, "fields": {"plugin_order_orderstates_id": 5}}]}, contains="glpi_order")
+    refused(TOK["admin"], "glpi_apply_operations", {"summary": "x", "operations": [{"op": "order", "action": "transition", "itemtype": "PluginOrderOrder", "id": oid, "transition": "valider"}]}, contains="inconnu")
+
+    # Modification en brouillon, puis annulée depuis le journal
+    m = propose_confirm(TOK["tech"], "glpi_order_update", {"order": num, "remove_lines": [{"reference": screen["id"], "quantity": 1}], "duedate": "2020-01-01"})
+    journal_ids.remove(m["journal_id"])
+    assert db_count(f"SELECT COUNT(*) FROM glpi_plugin_order_orders_items WHERE plugin_order_orders_id={oid}") == 4
+    u = ok(TOK["tech"], "glpi_rollback_action", {"log_id": m["journal_id"]})
+    ok(TOK["tech"], "glpi_confirm_action", {"confirmation_id": u["confirmation_id"]})
+    assert db_count(f"SELECT COUNT(*) FROM glpi_plugin_order_orders_items WHERE plugin_order_orders_id={oid}") == 5, "ligne retirée non recréée"
+    assert db(f"SELECT IFNULL(duedate, 'aucune') FROM glpi_plugin_order_orders WHERE id={oid}")[0][0] == "aucune", "en-tête non rétabli"
+
+    # Validation : le technicien demande, seul un valideur valide, avec approbation humaine dans GLPI
+    refused(TOK["tech"], "glpi_order_workflow", {"order": oid, "transition": "valider"}, contains="demander_validation")
+    propose_confirm(TOK["tech"], "glpi_order_workflow", {"order": oid, "transition": "demander_validation", "comment": "e2e"})
+    journal_ids.pop()
+    assert state(oid) == "2"
+    v = ok(TOK["admin"], "glpi_order_workflow", {"order": oid, "transition": "valider"})
+    assert v["statut"] == "en_attente_d_approbation_humaine" and v["approbation_humaine"]["requise"], v
+    refused(TOK["admin"], "glpi_confirm_action", {"confirmation_id": v["confirmation_id"]}, contains="approbation")
+    approve(glpi_session(), v["approbation_humaine"]["url"])
+    ok(TOK["admin"], "glpi_confirm_action", {"confirmation_id": v["confirmation_id"]})
+    assert state(oid) == "3"
+    refused(TOK["tech"], "glpi_order_update", {"order": oid, "comment": "x"}, contains="brouillon")
+    unavailable(TOK["selfservice"], "glpi_order_get", {"order": oid})
+
+    # Réception partielle : matériel généré avec ses informations financières, puis annulation
+    rc = propose_confirm(TOK["tech"], "glpi_order_receive", {"order": oid, "lines": [{"reference": pc["id"], "quantity": 1}], "delivery_number": "BL-E2E"})
+    journal_ids.remove(rc["journal_id"])
+    res = rc["résultats"][0]
+    assert len(res["matériel_généré"]) == 1 and res["commande"]["état"].endswith("(en_cours_de_livraison)"), res
+    comp = db(f"SELECT items_id FROM glpi_plugin_order_orders_items WHERE plugin_order_orders_id={oid} AND states_id=1")[0][0]
+    assert db(f"SELECT order_number, delivery_number FROM glpi_infocoms WHERE itemtype='Computer' AND items_id={comp}")[0] == [num, "BL-E2E"]
+    u = ok(TOK["tech"], "glpi_rollback_action", {"log_id": rc["journal_id"]})
+    ok(TOK["tech"], "glpi_confirm_action", {"confirmation_id": u["confirmation_id"]})
+    assert db(f"SELECT is_deleted FROM glpi_computers WHERE id={comp}")[0][0] == "1", "matériel généré non mis à la corbeille"
+    assert state(oid) == "3", "état non rétabli"
+
+    # Réception complète avec garantie (droit « Gestion financière » requis), puis facture payée
+    unavailable(TOK["tech"], "glpi_order_set_warranty", {"order": oid, "warranty_months": 12})
+    refused(TOK["tech"], "glpi_order_receive", {"order": oid, "warranty_months": 36}, contains="Gestion financière")
+    db("UPDATE glpi_profilerights SET rights=rights|2 WHERE profiles_id=6 AND name='infocom'")
+    try:
+        rcv = propose_confirm(TOK["tech"], "glpi_order_receive", {"order": oid, "warranty_months": 36, "warranty_start": "livraison"})
+    finally:
+        db("UPDATE glpi_profilerights SET rights=rights&~2 WHERE profiles_id=6 AND name='infocom'")
+    journal_ids.pop()
+    assert len(rcv["résultats"][0]["garanties"]) == 5, rcv["résultats"][0]
+    today = db("SELECT CURDATE()")[0][0]
+    assert db(f"SELECT DISTINCT warranty_duration, warranty_date FROM glpi_infocoms ic JOIN glpi_plugin_order_orders_items oi ON oi.itemtype=ic.itemtype AND oi.items_id=ic.items_id WHERE oi.plugin_order_orders_id={oid}") == [["36", today]]
+    assert state(oid) == "5"
+    unavailable(TOK["tech"], "glpi_order_bill", {"order": oid, "number": "F1"})
+    b = propose_confirm(TOK["admin"], "glpi_order_bill", {"order": oid, "number": "FAC-" + STAMP, "paid": True})
+    journal_ids.remove(b["journal_id"])
+    assert state(oid) == "7", "commande non passée à « payée »"
+    assert db(f"SELECT ROUND(value, 2) FROM glpi_plugin_order_bills WHERE number='FAC-{STAMP}'")[0][0] == "2643.28"
+    u = ok(TOK["admin"], "glpi_rollback_action", {"log_id": b["journal_id"]})
+    ok(TOK["admin"], "glpi_confirm_action", {"confirmation_id": u["confirmation_id"]})
+    assert db_count(f"SELECT COUNT(*) FROM glpi_plugin_order_bills WHERE number='FAC-{STAMP}'") == 0
+    assert state(oid) == "5", "état « livrée » non rétabli"
+    assert any(o["id"] == oid for o in ok(TOK["admin"], "glpi_order_followup", {})["livrées_non_payées"]["commandes"])
+
+    # Matériel déjà inventorié : rattaché au lieu d'en créer un doublon, garantie remise à l'annulation
+    c3 = propose_confirm(TOK["admin"], "glpi_order_create", {"num_order": num + " 3", "supplier": supplier, "lines": [{"reference": pc["id"], "quantity": 2}]})
+    journal_ids.remove(c3["journal_id"])
+    o3 = c3["résultats"][0]["commande"]["id"]
+    db(f"UPDATE glpi_plugin_order_orders SET plugin_order_orderstates_id=3 WHERE id={o3}")
+    serial = "SN-" + STAMP
+    db(f"INSERT INTO glpi_computers (name, serial, entities_id, date_creation, date_mod) VALUES ('{PREFIX} PC inventorie', '{serial}', 0, NOW(), NOW())")
+    inv = int(db(f"SELECT id FROM glpi_computers WHERE serial='{serial}'")[0][0])
+    db(f"INSERT INTO glpi_infocoms (itemtype, items_id, entities_id, warranty_date, warranty_duration, date_creation, date_mod) VALUES ('Computer', {inv}, 0, '2024-05-01', 36, NOW(), NOW())")
+    refused(TOK["admin"], "glpi_order_link_items", {"order": o3, "items": [{"serial": serial}]}, contains="receive")
+    linked = db(f"SELECT items_id FROM glpi_plugin_order_orders_items WHERE plugin_order_orders_id={oid} AND itemtype='Computer' AND items_id > 0 LIMIT 1")[0][0]
+    refused(TOK["admin"], "glpi_order_link_items", {"order": o3, "items": [{"id": int(linked), "itemtype": "Computer"}], "receive": True}, contains="déjà lié")
+    lk = ok(TOK["admin"], "glpi_order_link_items", {"order": o3, "items": [{"serial": serial}], "receive": True, "delivery_number": "BL-INV",
+                                                 "warranty_start": "livraison", "warranty_months": 24})
+    row = lk["aperçu"][0]["rattachements"][0]
+    assert serial in row["matériel"] and row["informations_financières"]["Début de garantie"]["après"] == today, row
+    r = ok(TOK["admin"], "glpi_confirm_action", {"confirmation_id": lk["confirmation_id"]})
+    assert db_count(f"SELECT COUNT(*) FROM glpi_plugin_order_orders_items WHERE plugin_order_orders_id={o3} AND items_id={inv} AND states_id=1") == 1
+    assert db(f"SELECT order_number, delivery_number, warranty_date, warranty_duration FROM glpi_infocoms WHERE itemtype='Computer' AND items_id={inv}")[0] == [num + " 3", "BL-INV", today, "24"]
+    assert state(o3) == "4", "commande non passée en livraison partielle"
+    assert db_count(f"SELECT COUNT(*) FROM glpi_computers WHERE serial='{serial}'") == 1, "doublon créé"
+    u = ok(TOK["admin"], "glpi_rollback_action", {"log_id": r["journal_id"]})
+    ok(TOK["admin"], "glpi_confirm_action", {"confirmation_id": u["confirmation_id"]})
+    assert db(f"SELECT warranty_date, warranty_duration FROM glpi_infocoms WHERE itemtype='Computer' AND items_id={inv}")[0] == ["2024-05-01", "36"], "garantie non remise"
+    assert db_count(f"SELECT COUNT(*) FROM glpi_plugin_order_orders_items WHERE plugin_order_orders_id={o3} AND (items_id > 0 OR states_id=1)") == 0
+    assert state(o3) == "3"
+
+    # Garantie en lot et suivi des garanties
+    first_pc = int(linked)
+    soon = db("SELECT DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 12 MONTH), INTERVAL 30 DAY)")[0][0]
+    w = propose_confirm(TOK["admin"], "glpi_order_set_warranty", {"order": oid, "items": [{"id": first_pc, "itemtype": "Computer"}],
+                                                                  "warranty_months": 12, "warranty_start": soon, "warranty_info": "Garantie constructeur"})
+    journal_ids.remove(w["journal_id"])
+    assert db(f"SELECT warranty_date, warranty_duration, warranty_info FROM glpi_infocoms WHERE itemtype='Computer' AND items_id={first_pc}")[0] == [soon, "12", "Garantie constructeur"]
+    assert any(x["id"] == first_pc for x in ok(TOK["admin"], "glpi_order_followup", {"per_group": 50})["garanties_qui_expirent"]["matériels"])
+    u = ok(TOK["admin"], "glpi_rollback_action", {"log_id": w["journal_id"]})
+    ok(TOK["admin"], "glpi_confirm_action", {"confirmation_id": u["confirmation_id"]})
+    assert db(f"SELECT warranty_date, warranty_duration FROM glpi_infocoms WHERE itemtype='Computer' AND items_id={first_pc}")[0] == [today, "36"], "garantie non remise"
+    db(f"UPDATE glpi_infocoms SET warranty_duration=0 WHERE itemtype='Monitor' AND items_id IN (SELECT items_id FROM glpi_plugin_order_orders_items WHERE plugin_order_orders_id={oid})")
+    missing = ok(TOK["admin"], "glpi_order_followup", {"per_group": 50})["reçu_sans_garantie"]["matériels"]
+    assert any(x["itemtype"] == "Monitor" for x in missing) and not any(x["id"] == first_pc for x in missing), missing
+
+    # Annulation d'une commande puis retour arrière ; défaire une création demande le droit de suppression
+    c2 = propose_confirm(TOK["tech"], "glpi_order_create", {"num_order": num + " 2", "supplier": supplier})
+    journal_ids.remove(c2["journal_id"])
+    o2 = c2["résultats"][0]["commande"]["id"]
+    propose_confirm(TOK["tech"], "glpi_order_update", {"order": o2, "add_lines": [{"reference": screen["id"], "quantity": 2, "price": 120}]})
+    journal_ids.pop()
+    x = propose_confirm(TOK["admin"], "glpi_order_workflow", {"order": o2, "transition": "annuler", "comment": "e2e"})
+    journal_ids.remove(x["journal_id"])
+    assert state(o2) == "6"
+    u = ok(TOK["admin"], "glpi_rollback_action", {"log_id": x["journal_id"]})
+    ok(TOK["admin"], "glpi_confirm_action", {"confirmation_id": u["confirmation_id"]})
+    assert state(o2) == "1"
+    db(f"DELETE FROM glpi_plugin_order_orders_items WHERE plugin_order_orders_id={o2}")
+    refused(TOK["tech"], "glpi_rollback_action", {"log_id": c2["journal_id"]}, contains="suppression définitive")
+    u = ok(TOK["admin"], "glpi_rollback_action", {"log_id": c2["journal_id"]})
+    ok(TOK["admin"], "glpi_confirm_action", {"confirmation_id": u["confirmation_id"]})
+    assert db_count(f"SELECT COUNT(*) FROM glpi_plugin_order_orders WHERE id={o2}") == 0, "création non annulée"
+
+    # Interrupteur « Commandes » : écriture masquée, lecture conservée
+    set_plugin_config("perm_orders", "0")
+    try:
+        names = tool_names(TOK["admin"])
+        assert "glpi_order_create" not in names and "glpi_order_get" in names
+    finally:
+        set_plugin_config("perm_orders", "1")
+    # Nettoyage
+    for o in (oid, o3):
+        for t in ("glpi_computers", "glpi_monitors"):
+            db(f"UPDATE {t} SET is_deleted=1 WHERE id IN (SELECT items_id FROM glpi_plugin_order_orders_items WHERE plugin_order_orders_id={o})")
+        db(f"DELETE FROM glpi_plugin_order_orders_items WHERE plugin_order_orders_id={o}")
+        db(f"DELETE FROM glpi_plugin_order_orders WHERE id={o}")
+    db(f"DELETE FROM glpi_infocoms WHERE itemtype='Computer' AND items_id={inv}")
+    db(f"DELETE FROM glpi_computers WHERE id={inv}")
 
 
 @test

@@ -82,6 +82,17 @@ final class Server
             Tools\VulnWatchCve::class,
             Tools\VulnWatchCampaign::class,
             Tools\VulnWatchAssetContext::class,
+            Tools\OrderList::class,
+            Tools\OrderGet::class,
+            Tools\OrderFollowup::class,
+            Tools\OrderReferences::class,
+            Tools\OrderCreate::class,
+            Tools\OrderUpdate::class,
+            Tools\OrderWorkflow::class,
+            Tools\OrderReceive::class,
+            Tools\OrderBill::class,
+            Tools\OrderLinkItems::class,
+            Tools\OrderSetWarranty::class,
             // Formulaires (catalogue de services)
             Tools\FormList::class,
             Tools\FormGet::class,
@@ -96,6 +107,8 @@ final class Server
             Tools\ExportItems::class,
             Tools\SystemFacts::class,
             Tools\ApplyOperations::class,
+            // Outils avancés (parcours guidés, logiciels, formulaires, impact…)
+            ...(class_exists(\GlpiPlugin\Glpimcp\Advanced\Registry::class) ? \GlpiPlugin\Glpimcp\Advanced\Registry::toolClasses() : []),
         ];
     }
 
@@ -152,7 +165,8 @@ final class Server
                 'title'   => 'GLPI MCP',
                 'version' => PLUGIN_GLPIMCP_VERSION,
             ],
-            'instructions' => Prompts::serverInstructions($this->ctx),
+            'instructions' => Prompts::serverInstructions($this->ctx)
+                . (class_exists(\GlpiPlugin\Glpimcp\Advanced\Registry::class) ? "\n\n" . \GlpiPlugin\Glpimcp\Advanced\Registry::INSTRUCTIONS : ''),
         ];
     }
 
@@ -179,19 +193,32 @@ final class Server
             throw new RpcException(-32602, "Unknown tool: {$name}");
         }
 
+        // Les modifications sont journalisées à l'exécution (PendingActions) ; ici, les consultations
+        $log_read = !$tool->isWrite() && $tool->name() !== 'glpi_cancel_action';
+        $t0 = hrtime(true);
         try {
             $data = $tool->call($args, $this->ctx);
+            if ($log_read) {
+                AuditLog::read($this->ctx, $tool->name(), $tool->title(), $args, 'lu', $data, (int) ((hrtime(true) - $t0) / 1e6));
+            }
             return self::toolResult($data, false);
         } catch (ToolException $e) {
             $payload = ['erreur' => $e->getMessage()];
             if ($e->getDetails()) {
                 $payload['détails'] = $e->getDetails();
             }
+            if ($log_read) {
+                AuditLog::read($this->ctx, $tool->name(), $tool->title(), $args, 'refusé', $payload, (int) ((hrtime(true) - $t0) / 1e6));
+            }
             return self::toolResult($payload, true);
         } catch (Throwable $e) {
             ErrorHandler::logCaughtException($e);
             Items::flushMessages();
-            return self::toolResult(['erreur' => 'Erreur GLPI : ' . $e->getMessage()], true);
+            $payload = ['erreur' => 'Erreur GLPI : ' . $e->getMessage()];
+            if ($log_read) {
+                AuditLog::read($this->ctx, $tool->name(), $tool->title(), $args, 'échec', $payload, (int) ((hrtime(true) - $t0) / 1e6));
+            }
+            return self::toolResult($payload, true);
         }
     }
 

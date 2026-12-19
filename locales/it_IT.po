@@ -1,0 +1,1504 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: glpimcp\n"
+"Language-Team: Italian\n"
+"Language: it_IT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid ""
+"%d tools exposed. Each user generates their own token in My settings > AI "
+"assistant (MCP); the assistant then acts with exactly that user's rights."
+msgstr ""
+"%d strumenti disponibili. Ogni utente genera il proprio token in Le mie "
+"impostazioni > Assistente IA (MCP); l'assistente agisce quindi esattamente "
+"con i diritti di quell'utente."
+
+msgid "AI assistant (MCP)"
+msgstr "Assistente IA (MCP)"
+
+msgid "Active tokens"
+msgstr "Token attivi"
+
+msgid "Changes made through the AI assistant (last 200)"
+msgstr "Modifiche effettuate tramite l'assistente IA (ultime 200)"
+
+msgid "Configuration updated"
+msgstr "Configurazione aggiornata"
+
+msgid "Confirmation of AI changes"
+msgstr "Conferma delle modifiche dell'IA"
+
+msgid "Connect an AI assistant to GLPI"
+msgstr "Collegare un assistente IA a GLPI"
+
+msgid "Copy this token now, it will not be shown again:"
+msgstr "Copia ora questo token, non verrà più mostrato:"
+
+msgid "Default profile"
+msgstr "Profilo predefinito"
+
+msgid "Every change is previewed and must be confirmed (recommended)"
+msgstr ""
+"Ogni modifica viene mostrata in anteprima e deve essere confermata "
+"(consigliato)"
+
+msgid "Generate a token"
+msgstr "Genera un token"
+
+msgid "Last use"
+msgstr "Ultimo utilizzo"
+
+msgid "MCP server URL"
+msgstr "URL del server MCP"
+
+msgid "Max results per search"
+msgstr "Numero max di risultati per ricerca"
+
+msgid "Never expires"
+msgstr "Non scade mai"
+
+msgid "No token yet."
+msgstr "Nessun token."
+
+msgid ""
+"Only sensitive changes (deletions, rights, configuration, users…) must be "
+"confirmed"
+msgstr ""
+"Solo le modifiche sensibili (eliminazioni, diritti, configurazione, utenti…)"
+" devono essere confermate"
+
+msgid "Preview validity (minutes)"
+msgstr "Validità di un'anteprima (minuti)"
+
+msgid "Profile used by the assistant"
+msgstr "Profilo usato dall'assistente"
+
+msgid "Revoke"
+msgstr "Revoca"
+
+msgid "Revoked"
+msgstr "Revocato"
+
+msgid "Send it in the HTTP header: Authorization: Bearer &lt;token&gt;"
+msgstr "Invialo nell'intestazione HTTP: Authorization: Bearer &lt;token&gt;"
+
+msgid "Summary"
+msgstr "Riepilogo"
+
+msgid ""
+"The assistant acts within your GLPI rights, limited to the profile and "
+"entity chosen for each token. Changes are previewed (unless the "
+"administrator chose immediate application of ordinary changes); critical "
+"actions always require your own approval in GLPI."
+msgstr ""
+"L'assistente agisce nell'ambito dei tuoi diritti GLPI, limitati al profilo e"
+" all'entità scelti per ogni token. Le modifiche sono mostrate in anteprima "
+"(salvo che l'amministratore abbia scelto l'applicazione immediata delle "
+"modifiche ordinarie); le azioni critiche richiedono sempre la tua "
+"approvazione in GLPI."
+
+msgid "Token generated. Copy it now."
+msgstr "Token generato. Copialo ora."
+
+msgid "Token revoked."
+msgstr "Token revocato."
+
+msgid "Token"
+msgstr "Token"
+
+msgid "Tool"
+msgstr "Strumento"
+
+msgid "Validity"
+msgstr "Validità"
+
+msgid "You cannot revoke this token."
+msgstr "Non puoi revocare questo token."
+
+msgid "MCP token"
+msgid_plural "MCP tokens"
+msgstr[0] "Token MCP"
+msgstr[1] "Token MCP"
+
+msgid "AI action #%1$d undone (log #%2$d)."
+msgstr "Azione IA #%1$d annullata (registro #%2$d)."
+
+msgid "AI action #%d"
+msgstr "Azione IA #%d"
+
+msgid "AI actions made with this account"
+msgstr "Azioni IA eseguite con questo account"
+
+msgid "Assistant"
+msgstr "Assistente"
+
+msgid "Cannot be undone:"
+msgstr "Non annullabile:"
+
+msgid "Changed since the AI action (will be overwritten):"
+msgstr "Modificato dopo l'azione IA (verrà sovrascritto):"
+
+msgid "Confirm the undo"
+msgstr "Conferma l'annullamento"
+
+msgid "Details"
+msgstr "Dettagli"
+
+msgid "No AI action yet."
+msgstr "Nessuna azione IA."
+
+msgid "Notes:"
+msgstr "Note:"
+
+msgid "Nothing was modified."
+msgstr "Non è stato modificato nulla."
+
+msgid "Show the undo anyway"
+msgstr "Mostra comunque l'annullamento"
+
+msgid ""
+"The following steps will be applied, in a single transaction (all or "
+"nothing), with your GLPI rights:"
+msgstr ""
+"I passaggi seguenti saranno applicati in un'unica transazione (tutto o "
+"niente), con i tuoi diritti GLPI:"
+
+msgid "Undo this action"
+msgstr "Annulla questa azione"
+
+msgid "Undoes"
+msgstr "Annulla"
+
+msgid "Undone by"
+msgstr "Annullata da"
+
+msgid "Undo…"
+msgstr "Annulla…"
+
+msgid "What was done"
+msgstr "Cosa è stato fatto"
+
+msgid "undo of #%d"
+msgstr "annullamento di #%d"
+
+msgid "undone (#%d)"
+msgstr "annullata (#%d)"
+
+msgid "%s wants to access your GLPI"
+msgstr "%s vuole accedere al tuo GLPI"
+
+msgid "Access token lifetime (seconds)"
+msgstr "Durata di un token di accesso (secondi)"
+
+msgid "Active users"
+msgstr "Utenti attivi"
+
+msgid "After approval you will be redirected to %s."
+msgstr "Dopo l'approvazione sarai reindirizzato a %s."
+
+msgid "Allow"
+msgstr "Consenti"
+
+msgid ""
+"Allow AI clients to register automatically (needed by claude.ai and ChatGPT)"
+msgstr ""
+"Consenti ai client IA di registrarsi automaticamente (necessario per "
+"claude.ai e ChatGPT)"
+
+msgid "Allow connection through OAuth (user logs in to GLPI and approves)"
+msgstr ""
+"Consenti la connessione tramite OAuth (l'utente accede a GLPI e approva)"
+
+msgid "Deny"
+msgstr "Nega"
+
+msgid "Disable and cut access"
+msgstr "Disattiva e interrompi l'accesso"
+
+msgid "Disabled"
+msgstr "Disattivato"
+
+msgid "Enable"
+msgstr "Attiva"
+
+msgid ""
+"Changes are previewed before being applied (unless the administrator chose "
+"immediate application of ordinary changes); critical actions require your "
+"own approval in GLPI. What can be undone is shown, and undone from the AI "
+"journal."
+msgstr ""
+"Le modifiche sono mostrate in anteprima prima di essere applicate (salvo che"
+" l'amministratore abbia scelto l'applicazione immediata delle modifiche "
+"ordinarie); le azioni critiche richiedono la tua approvazione in GLPI. Ciò "
+"che è annullabile viene indicato e si annulla dal registro IA."
+
+msgid ""
+"It will act as %s, limited to the profile chosen below — it will never be "
+"able to use another profile with this access."
+msgstr ""
+"Agirà come %s, limitato al profilo scelto qui sotto: con questo accesso non "
+"potrà mai usare un altro profilo."
+
+msgid "No AI client connected through OAuth yet."
+msgstr "Nessun client IA ancora collegato tramite OAuth."
+
+msgid "Redirection"
+msgstr "Reindirizzamento"
+
+msgid "Registered AI clients (OAuth)"
+msgstr "Client IA registrati (OAuth)"
+
+msgid "Remote AI connectors (OAuth): claude.ai, ChatGPT, Le Chat…"
+msgstr "Connettori IA remoti (OAuth): claude.ai, ChatGPT, Le Chat…"
+
+msgid ""
+"The application URL is not in HTTPS: claude.ai and ChatGPT will refuse to "
+"connect. Set a public HTTPS URL in Setup > General."
+msgstr ""
+"L'URL dell'applicazione non è in HTTPS: claude.ai e ChatGPT rifiuteranno la "
+"connessione. Imposta un URL HTTPS pubblico in Configurazione > Generale."
+
+msgid ""
+"You can revoke this access at any time in My settings > AI assistant (MCP)."
+msgstr ""
+"Puoi revocare questo accesso in qualsiasi momento in Le mie impostazioni > "
+"Assistente IA (MCP)."
+
+msgid "Actions allowed for the AI assistant"
+msgstr "Azioni consentite all'assistente IA"
+
+msgid ""
+"These switches come on top of GLPI rights: an action must be allowed by the "
+"user's profile AND enabled here. Risky actions are disabled by default. "
+"Every change is recorded in the AI log."
+msgstr ""
+"Questi interruttori si aggiungono ai diritti GLPI: un'azione deve essere "
+"consentita dal profilo dell'utente E attivata qui. Le azioni rischiose sono "
+"disattivate per impostazione predefinita. Ogni modifica viene registrata nel"
+" registro IA."
+
+msgid "risky"
+msgstr "rischiosa"
+
+msgid ""
+"Reading is always allowed (within GLPI rights). Remote access to files from "
+"URLs is never available."
+msgstr ""
+"La lettura è sempre consentita (nei limiti dei diritti GLPI). L'accesso "
+"remoto a file tramite URL non è mai disponibile."
+
+msgid ""
+"The assistant will reach GLPI through the relay server %s, authorised by "
+"your administrator."
+msgstr ""
+"L'assistente raggiungerà GLPI tramite il server relay %s, autorizzato dal "
+"tuo amministratore."
+
+msgid "Trusted relay servers (one MCP URL per line, e.g. Dokore)"
+msgstr "Server relay attendibili (un URL MCP per riga, es. Dokore)"
+
+msgid ""
+"An AI client connected to such a relay can obtain a token here; the relay "
+"forwards it and GLPI rights still apply. Leave empty if you do not use one."
+msgstr ""
+"Un client IA collegato a un tale relay può ottenere un token qui; il relay "
+"lo inoltra e i diritti GLPI continuano ad applicarsi. Lascia vuoto se non ne"
+" usi."
+
+msgid "(with sub-entities)"
+msgstr "(con sotto-entità)"
+
+msgid "AI assistant: approval"
+msgstr "Assistente IA: approvazione"
+
+msgid ""
+"Action approved. You can tell the assistant to go ahead: it will now be able"
+" to confirm it."
+msgstr ""
+"Azione approvata. Puoi dire all'assistente di procedere: ora potrà "
+"confermarla."
+
+msgid "Action refused. Nothing has been changed."
+msgstr "Azione rifiutata. Non è stato modificato nulla."
+
+msgid "Actions waiting for your approval"
+msgstr "Azioni in attesa della tua approvazione"
+
+msgid "All entities of the profile"
+msgstr "Tutte le entità del profilo"
+
+msgid ""
+"All sensitive actions (also trash, rules, entities, SLA, notifications, "
+"merges)"
+msgstr ""
+"Tutte le azioni sensibili (anche cestino, regole, entità, SLA, notifiche, "
+"unioni)"
+
+msgid "An AI assistant asks to perform a critical action on your behalf"
+msgstr "Un assistente IA chiede di eseguire un'azione critica per tuo conto"
+
+msgid "Approved by"
+msgstr "Approvata da"
+
+msgid "Approved, waiting for the assistant to execute it"
+msgstr "Approvata, in attesa di esecuzione da parte dell'assistente"
+
+msgid "Before → after / values"
+msgstr "Prima → dopo / valori"
+
+msgid "Being executed"
+msgstr "In esecuzione"
+
+msgid "Can be undone"
+msgstr "Annullabile"
+
+msgid "Cancelled"
+msgstr "Annullata"
+
+msgid "Choose the profile the assistant will be limited to."
+msgstr "Scegli il profilo a cui l'assistente sarà limitato."
+
+msgid ""
+"Critical actions (permanent deletion, users and groups, profile rights, "
+"configuration, forced undo)"
+msgstr ""
+"Azioni critiche (eliminazione definitiva, utenti e gruppi, diritti dei "
+"profili, configurazione, annullamento forzato)"
+
+msgid ""
+"Effects outside the GLPI database (e-mails already sent, calls to external "
+"services by other plugins) cannot be undone by the AI journal."
+msgstr ""
+"Gli effetti al di fuori del database GLPI (e-mail già inviate, chiamate a "
+"servizi esterni da parte di altri plugin) non possono essere annullati dal "
+"registro IA."
+
+msgid "Entity"
+msgstr "Entità"
+
+msgid "Exact changes"
+msgstr "Modifiche esatte"
+
+msgid "Executed"
+msgstr "Eseguita"
+
+msgid "Expires on"
+msgstr "Scade il"
+
+msgid "Failed (nothing was applied)"
+msgstr "Non riuscita (non è stato applicato nulla)"
+
+msgid ""
+"Fixed limit: the assistant can never use another profile with this token."
+msgstr ""
+"Limite fisso: con questo token l'assistente non potrà mai usare un altro "
+"profilo."
+
+msgid "Forced: these later changes will be overwritten:"
+msgstr "Forzato: queste modifiche successive saranno sovrascritte:"
+
+msgid "Human approval in GLPI"
+msgstr "Approvazione umana in GLPI"
+
+msgid "I have checked and I approve"
+msgstr "Ho verificato e approvo"
+
+msgid "Include sub-entities"
+msgstr "Includi le sotto-entità"
+
+msgid "Obsolete: data changed since the preview"
+msgstr "Obsoleta: i dati sono cambiati dopo l'anteprima"
+
+msgid ""
+"Ordinary changes are applied immediately; only sensitive ones need a "
+"confirmation"
+msgstr ""
+"Le modifiche ordinarie sono applicate subito; solo quelle sensibili "
+"richiedono una conferma"
+
+msgid "Proposed on"
+msgstr "Proposta il"
+
+msgid "Refuse"
+msgstr "Rifiuta"
+
+msgid "Refused"
+msgstr "Rifiutata"
+
+msgid "Target"
+msgstr "Destinazione"
+
+msgid ""
+"The confirmation is a second call made by the assistant: it does not prove "
+"that a human saw the preview."
+msgstr ""
+"La conferma è una seconda chiamata fatta dall'assistente: non prova che una "
+"persona abbia visto l'anteprima."
+
+msgid ""
+"The user approves in GLPI, logged in with their own account: the assistant "
+"cannot do it."
+msgstr ""
+"L'utente approva in GLPI, collegato con il proprio account: l'assistente non"
+" può farlo."
+
+msgid "This entity is not reachable with the chosen profile."
+msgstr "Questa entità non è raggiungibile con il profilo scelto."
+
+msgid "This is the undo of AI action #%d."
+msgstr "Questo è l'annullamento dell'azione IA #%d."
+
+msgid ""
+"This proposal does not exist, has expired, or does not concern your account."
+msgstr "Questa proposta non esiste, è scaduta o non riguarda il tuo account."
+
+msgid "Waiting for your decision"
+msgstr "In attesa della tua decisione"
+
+msgid "Warnings"
+msgstr "Avvisi"
+
+msgid "Why your approval is required:"
+msgstr "Perché è richiesta la tua approvazione:"
+
+msgid "all entities of the profile"
+msgstr "tutte le entità del profilo"
+
+msgid "expired"
+msgstr "scaduta"
+
+msgid "A managed client needs an imposed profile."
+msgstr "Un client gestito richiede un profilo imposto."
+
+msgid "Abuse protection (all tokens)"
+msgstr "Protezione dagli abusi (tutti i token)"
+
+msgid ""
+"Limits per token or per account, 0 = unlimited. Beyond the threshold of "
+"refusals within 10 minutes, the token is suspended and the administrators "
+"are alerted by e-mail."
+msgstr ""
+"Limiti per token o per account, 0 = illimitato. Oltre la soglia di rifiuti "
+"in 10 minuti, il token viene sospeso e gli amministratori vengono avvisati "
+"via e-mail."
+
+msgid "Requests per minute per token"
+msgstr "Richieste al minuto per token"
+
+msgid "Changes per hour per account"
+msgstr "Modifiche all'ora per account"
+
+msgid "Tickets created per hour per account"
+msgstr "Ticket creati all'ora per account"
+
+msgid "Suspend a token after N refusals in 10 min"
+msgstr "Sospendi un token dopo N rifiuti in 10 min"
+
+msgid "Alert e-mails (suspended token, client quota reached)"
+msgstr "E-mail di avviso (token sospeso, quota del client raggiunta)"
+
+msgid "Trusted reverse proxies (IP or CIDR)"
+msgstr "Reverse proxy attendibili (IP o CIDR)"
+
+msgid ""
+"Only behind these proxies is X-Forwarded-For used to know the client IP (IP "
+"restrictions of AI clients)."
+msgstr ""
+"Solo dietro questi proxy si usa X-Forwarded-For per conoscere l'IP del "
+"client (restrizioni IP dei client IA)."
+
+msgid "Company policy"
+msgstr "Politica aziendale"
+
+msgid "Managed by the company"
+msgstr "Gestito dall'azienda"
+
+msgid "No consent page (access granted after GLPI / SSO login)"
+msgstr ""
+"Nessuna pagina di consenso (accesso concesso dopo l'accesso a GLPI / SSO)"
+
+msgid "Imposed profile"
+msgstr "Profilo imposto"
+
+msgid "Days"
+msgstr "Giorni"
+
+msgid "Allowed IPs (CIDR)"
+msgstr "IP consentiti (CIDR)"
+
+msgid "Req./min"
+msgstr "Rich./min"
+
+msgid "Changes/h per account"
+msgstr "Modifiche/h per account"
+
+msgid "Tickets/h per account"
+msgstr "Ticket/h per account"
+
+msgid "Changes/h whole client"
+msgstr "Modifiche/h intero client"
+
+msgid "default"
+msgstr "predefinito"
+
+msgid ""
+"Managed: only accounts having the imposed profile can connect, always with "
+"that profile. Never more rights than the account has."
+msgstr ""
+"Gestito: solo gli account che hanno il profilo imposto possono connettersi, "
+"sempre con quel profilo. Mai più diritti di quelli dell'account."
+
+msgid "Tokens suspended by abuse protection"
+msgstr "Token sospesi dalla protezione dagli abusi"
+
+msgid "Reactivate"
+msgstr "Riattiva"
+
+msgid ""
+"This assistant is reserved by your administrator to accounts with the "
+"profile \"%s\". Your account does not have it."
+msgstr ""
+"Questo assistente è riservato dal tuo amministratore agli account con il "
+"profilo \"%s\". Il tuo account non lo ha."
+
+msgid "%d tools allowed"
+msgstr "%d strumenti consentiti"
+
+msgid ""
+"A checked tool is hidden from every AI assistant and refused, whatever the "
+"profile. It takes precedence over everything else."
+msgstr ""
+"Uno strumento selezionato viene nascosto a ogni assistente IA e rifiutato, "
+"qualunque sia il profilo. Ha la precedenza su tutto il resto."
+
+msgid "AI assistant"
+msgstr "Assistente IA"
+
+msgid "Action types"
+msgstr "Tipi di azione"
+
+msgid "Always available"
+msgstr "Sempre disponibili"
+
+msgid "Advanced tools"
+msgstr "Strumenti avanzati"
+
+msgid ""
+"Applies to every AI access (token or OAuth) that uses this profile. It can "
+"only restrict: the GLPI rights of the profile and the global settings "
+"(Administration > AI assistant (MCP)) always apply."
+msgstr ""
+"Si applica a ogni accesso IA (token o OAuth) che usa questo profilo. Può "
+"solo restringere: i diritti GLPI del profilo e le impostazioni globali "
+"(Amministrazione > Assistente IA (MCP)) si applicano sempre."
+
+msgid "Configure"
+msgstr "Configura"
+
+msgid "Generic changes (subject to the action types)"
+msgstr "Modifiche generiche (soggette ai tipi di azione)"
+
+msgid "No restriction"
+msgstr "Nessuna restrizione"
+
+msgid ""
+"Open a profile to choose the tools and action types the AI assistant may use"
+" with it (tab « AI assistant (MCP) » of the profile)."
+msgstr ""
+"Apri un profilo per scegliere gli strumenti e i tipi di azione che "
+"l'assistente IA può usare con esso (scheda « Assistente IA (MCP) » del "
+"profilo)."
+
+msgid "Reading and discovery"
+msgstr "Lettura ed esplorazione"
+
+msgid "Remove the restrictions of this profile"
+msgstr "Rimuovi le restrizioni di questo profilo"
+
+msgid "Restrictions per profile"
+msgstr "Restrizioni per profilo"
+
+msgid "Tools"
+msgstr "Strumenti"
+
+msgid "Tools forbidden for everyone"
+msgstr "Strumenti vietati a tutti"
+
+msgid ""
+"Uncheck an action type to withdraw it from this profile, including through "
+"generic tools (create, update, apply operations)."
+msgstr ""
+"Deseleziona un tipo di azione per toglierlo a questo profilo, anche tramite "
+"gli strumenti generici (creare, modificare, applicare operazioni)."
+
+msgid ""
+"Uncheck the tools this profile must not use. A tool added by a future "
+"version is allowed only if every tool is checked here."
+msgstr ""
+"Deseleziona gli strumenti che questo profilo non deve usare. Uno strumento "
+"aggiunto da una versione futura è consentito solo se qui sono selezionati "
+"tutti gli strumenti."
+
+msgid "What the AI assistant can do with this profile"
+msgstr "Cosa può fare l'assistente IA con questo profilo"
+
+msgid "all tools"
+msgstr "tutti gli strumenti"
+
+msgid "change"
+msgstr "modificare"
+
+msgid "disabled for everyone"
+msgstr "disattivato per tutti"
+
+msgid "forbidden for everyone"
+msgstr "vietato a tutti"
+
+msgid "withdrawn:"
+msgstr "tolti:"
+
+msgid ""
+"%d tools not shown: the GLPI rights of this profile do not give access to "
+"them"
+msgstr ""
+"%d strumenti non mostrati: i diritti GLPI di questo profilo non vi danno "
+"accesso"
+
+msgid "%1$d IOC in incident %2$s"
+msgstr "%1$d IOC nell'incidente %2$s"
+
+msgid "%1$d event(s) in the timeline of incident %2$s"
+msgstr "%1$d evento/i nella cronologia dell'incidente %2$s"
+
+msgid "%1$d tasks in project %2$s"
+msgstr "%1$d attività nel progetto %2$s"
+
+msgid "AI action journal"
+msgstr "Registro delle azioni IA"
+
+msgid "Acceptance of approval request #%d"
+msgstr "Accettazione della richiesta di approvazione #%d"
+
+msgid "Actions awaiting confirmation"
+msgstr "Azioni in attesa di conferma"
+
+msgid "Add %1$s on %2$s"
+msgstr "Aggiungi %1$s su %2$s"
+
+msgid "Add IOCs to an incident"
+msgstr "Aggiungere IOC a un incidente"
+
+msgid "Add a follow-up"
+msgstr "Aggiungere un followup"
+
+msgid "Add a project task"
+msgstr "Aggiungere un'attività di progetto"
+
+msgid "Add a task"
+msgstr "Aggiungere un'attività"
+
+msgid "Add to an incident timeline"
+msgstr "Aggiungere alla cronologia di un incidente"
+
+msgid "Answer an approval request"
+msgstr "Rispondere a una richiesta di approvazione"
+
+msgid "Apply a batch of operations (primitive)"
+msgstr "Applicare un lotto di operazioni (primitiva)"
+
+msgid "Asset overview"
+msgstr "Panoramica di un asset"
+
+msgid "Assign / add an actor"
+msgstr "Assegnare / aggiungere un attore"
+
+msgid "Available GLPI item types"
+msgstr "Tipi di oggetti GLPI disponibili"
+
+msgid "Available forms"
+msgstr "Moduli disponibili"
+
+msgid "Bulk read (primitive)"
+msgstr "Lettura in blocco (primitiva)"
+
+msgid "Cancel a pending action"
+msgstr "Annullare un'azione in sospeso"
+
+msgid "Change of the rights of profile « %s »"
+msgstr "Modifica dei diritti del profilo « %s »"
+
+msgid "Change of the setup"
+msgstr "Modifica della configurazione"
+
+msgid "Change the general setup"
+msgstr "Modificare la configurazione generale"
+
+msgid "Change working entity"
+msgstr "Cambiare entità di lavoro"
+
+msgid "Confirm an action"
+msgstr "Confermare un'azione"
+
+msgid "Create one or more items"
+msgstr "Creare uno o più oggetti"
+
+msgid "Creation of %d item(s)"
+msgstr "Creazione di %d oggetto/i"
+
+msgid "DELETE PERMANENTLY"
+msgstr "ELIMINARE DEFINITIVAMENTE"
+
+msgid "Declaration of security incident « %s »"
+msgstr "Dichiarazione dell'incidente di sicurezza « %s »"
+
+msgid "Declare a security incident"
+msgstr "Dichiarare un incidente di sicurezza"
+
+msgid "Delete items"
+msgstr "Eliminare oggetti"
+
+msgid "Deletion of %d item(s)"
+msgstr "Eliminazione di %d oggetto/i"
+
+msgid "Existing business rules"
+msgstr "Regole di business esistenti"
+
+msgid "Facts about the GLPI instance (primitive)"
+msgstr "Informazioni sull'istanza GLPI (primitiva)"
+
+msgid "Fields of an item type"
+msgstr "Campi di un tipo di oggetto"
+
+msgid "Fill in and submit a form"
+msgstr "Compilare e inviare un modulo"
+
+msgid "Forced undo despite changes made since the AI action"
+msgstr "Annullamento forzato nonostante le modifiche successive all'azione IA"
+
+msgid "Form question types"
+msgstr "Tipi di domanda dei moduli"
+
+msgid "Full item record"
+msgstr "Scheda completa di un oggetto"
+
+msgid "Full project"
+msgstr "Progetto completo"
+
+msgid "Full security incident"
+msgstr "Incidente di sicurezza completo"
+
+msgid "Full ticket with history"
+msgstr "Ticket completo con cronologia"
+
+msgid "GLPI session expired: start the connection again from the assistant."
+msgstr "Sessione GLPI scaduta: avvia di nuovo la connessione dall'assistente."
+
+msgid "General setup of GLPI or of this plugin"
+msgstr "Configurazione generale di GLPI o di questo plugin"
+
+msgid "List projects"
+msgstr "Elencare i progetti"
+
+msgid "My project tasks"
+msgstr "Le mie attività di progetto"
+
+msgid "NO: permanent deletion"
+msgstr "NO: eliminazione definitiva"
+
+msgid "No active GLPI profile."
+msgstr "Nessun profilo GLPI attivo."
+
+msgid "Open a ticket"
+msgstr "Aprire un ticket"
+
+msgid "Opening of ticket « %s »"
+msgstr "Apertura del ticket « %s »"
+
+msgid "Permanent deletion (irreversible)"
+msgstr "Eliminazione definitiva (irreversibile)"
+
+msgid "Private follow-up on %s"
+msgstr "Followup privato su %s"
+
+msgid "Profile rights"
+msgstr "Diritti dei profili"
+
+msgid "Progress a remediation task"
+msgstr "Far avanzare un'attività di rimedio"
+
+msgid "Public follow-up on %s"
+msgstr "Followup pubblico su %s"
+
+msgid "Questions of a form"
+msgstr "Domande di un modulo"
+
+msgid "Read the general setup"
+msgstr "Leggere la configurazione generale"
+
+msgid "Refusal of approval request #%d"
+msgstr "Rifiuto della richiesta di approvazione #%d"
+
+msgid "Remediation task « %s »"
+msgstr "Attività di rimedio « %s »"
+
+msgid "Search GLPI items"
+msgstr "Cercare oggetti GLPI"
+
+msgid "Search the knowledge base"
+msgstr "Cercare nella base di conoscenza"
+
+msgid "Security incidents"
+msgstr "Incidenti di sicurezza"
+
+msgid ""
+"Sensitive operation (administrator's policy: approval of all sensitive "
+"operations)"
+msgstr ""
+"Operazione sensibile (politica dell'amministratore: approvazione di tutte le"
+" operazioni sensibili)"
+
+msgid "Solution on %s"
+msgstr "Soluzione su %s"
+
+msgid "Solve a ticket"
+msgstr "Risolvere un ticket"
+
+msgid "Submission of form « %s »"
+msgstr "Invio del modulo « %s »"
+
+msgid "Task on %s"
+msgstr "Attività su %s"
+
+msgid "Task « %1$s » in project %2$s"
+msgstr "Attività « %1$s » nel progetto %2$s"
+
+msgid "Undo a past AI action"
+msgstr "Annullare un'azione IA passata"
+
+msgid "Undo of AI action #%1$d of %2$s by %3$s: %4$s"
+msgstr "Annullamento dell'azione IA #%1$d del %2$s da parte di %3$s: %4$s"
+
+msgid "Update a project task"
+msgstr "Aggiornare un'attività di progetto"
+
+msgid "Update of %d item(s)"
+msgstr "Aggiornamento di %d oggetto/i"
+
+msgid "Update of task %s"
+msgstr "Aggiornamento dell'attività %s"
+
+msgid "Update one or more items"
+msgstr "Aggiornare uno o più oggetti"
+
+msgid "User accounts, groups or authorizations"
+msgstr "Account utente, gruppi o autorizzazioni"
+
+msgid "Who am I in GLPI?"
+msgstr "Chi sono in GLPI?"
+
+msgid "add a destination"
+msgstr "aggiungere una destinazione"
+
+msgid "approved"
+msgstr "approvata"
+
+msgid "cancelled"
+msgstr "annullata"
+
+msgid "change the profile rights"
+msgstr "modificare i diritti del profilo"
+
+msgid "change the setup"
+msgstr "modificare la configurazione"
+
+msgid "create"
+msgstr "creare"
+
+msgid "executed"
+msgstr "eseguita"
+
+msgid "failed"
+msgstr "non riuscita"
+
+msgid "move to the trash"
+msgstr "spostare nel cestino"
+
+msgid ""
+"partial: created items can be deleted, notifications sent are not recalled"
+msgstr ""
+"parziale: gli oggetti creati possono essere eliminati, le notifiche inviate "
+"non vengono richiamate"
+
+msgid "refused"
+msgstr "rifiutata"
+
+msgid "remove the link"
+msgstr "rimuovere il collegamento"
+
+msgid "restore from the trash"
+msgstr "ripristinare dal cestino"
+
+msgid "submit the form"
+msgstr "inviare il modulo"
+
+msgid "suspended"
+msgstr "sospeso"
+
+msgid "undo a software merge"
+msgstr "annullare un'unione di software"
+
+msgid "update"
+msgstr "aggiornare"
+
+msgid "update destination #%d"
+msgstr "aggiornare la destinazione #%d"
+
+msgid "yes"
+msgstr "sì"
+
+msgid ""
+"yes (deletion of the created item; notifications already sent are not "
+"recalled)"
+msgstr ""
+"sì (eliminazione dell'oggetto creato; le notifiche già inviate non vengono "
+"richiamate)"
+
+msgid "yes (link recreated)"
+msgstr "sì (collegamento ricreato)"
+
+msgid "yes (previous values), except special fields reported"
+msgstr "sì (valori precedenti), salvo i campi speciali segnalati"
+
+msgid "yes (restore from the trash)"
+msgstr "sì (ripristino dal cestino)"
+
+msgid "yes (separation of the merged software)"
+msgstr "sì (separazione del software unito)"
+
+msgid "Assistance"
+msgstr "Assistenza"
+
+msgid ""
+"Create tickets, add follow-ups, tasks, solutions, actors, answer approval "
+"requests"
+msgstr ""
+"Creare ticket, aggiungere followup, attività, soluzioni, attori, rispondere "
+"alle richieste di approvazione"
+
+msgid "Fill in forms"
+msgstr "Compilare moduli"
+
+msgid "Submit the forms of the service catalog on the user's behalf"
+msgstr "Inviare i moduli del catalogo dei servizi per conto dell'utente"
+
+msgid "Create and update items"
+msgstr "Creare e aggiornare oggetti"
+
+msgid ""
+"Hardware, locations, categories, statuses, contracts, entities, calendars, "
+"SLA…"
+msgstr ""
+"Hardware, luoghi, categorie, stati, contratti, entità, calendari, SLA…"
+
+msgid "Security incidents (SecIncident)"
+msgstr "Incidenti di sicurezza (SecIncident)"
+
+msgid ""
+"Declare an incident, add to its timeline and IOCs, update remediation tasks."
+" Never deletion or closing"
+msgstr ""
+"Dichiarare un incidente, completarne la cronologia e gli IOC, aggiornare le "
+"attività di rimedio. Mai eliminazione né chiusura"
+
+msgid "Projects"
+msgstr "Progetti"
+
+msgid "Create and update project tasks, their team and their links to tickets"
+msgstr ""
+"Creare e aggiornare le attività di progetto, il loro team e i loro "
+"collegamenti ai ticket"
+
+msgid "Move to trash"
+msgstr "Spostare nel cestino"
+
+msgid "Move items to the trash (can be restored)"
+msgstr "Spostare oggetti nel cestino (ripristinabili)"
+
+msgid "Delete permanently"
+msgstr "Eliminare definitivamente"
+
+msgid "Irreversible deletion (except undoing an AI action)"
+msgstr "Eliminazione irreversibile (salvo annullando un'azione IA)"
+
+msgid "Design forms"
+msgstr "Progettare moduli"
+
+msgid "Create, merge, translate forms and their destinations"
+msgstr "Creare, unire, tradurre i moduli e le loro destinazioni"
+
+msgid "Rules"
+msgstr "Regole"
+
+msgid "Ticket business rules, dictionary and software categories"
+msgstr "Regole di business dei ticket, dizionario e categorie di software"
+
+msgid "Software merge"
+msgstr "Unione di software"
+
+msgid "Merge duplicate software in the catalog"
+msgstr "Unire i software duplicati del catalogo"
+
+msgid "Users and groups"
+msgstr "Utenti e gruppi"
+
+msgid "Create or update accounts, groups and their authorizations"
+msgstr "Creare o modificare account, gruppi e le loro autorizzazioni"
+
+msgid "Change the rights of a GLPI profile"
+msgstr "Modificare i diritti di un profilo GLPI"
+
+msgid "General setup"
+msgstr "Configurazione generale"
+
+msgid "General GLPI settings (e-mails, security, inventory…)"
+msgstr "Impostazioni generali di GLPI (e-mail, sicurezza, inventario…)"
+
+msgid "Undo from the journal"
+msgstr "Annullamento dal registro"
+
+msgid "Undo an action made by the AI (always with preview and confirmation)"
+msgstr "Annullare un'azione fatta dall'IA (sempre con anteprima e conferma)"
+
+msgid ""
+"Unchecking a tool also forbids the same operation through the generic tools "
+"(create, update, apply operations): unchecking « Open a ticket » prevents "
+"creating a ticket with « Create one or more items ». To withdraw a whole "
+"domain (all ticket actions, all deletions…), uncheck its action type below "
+"instead."
+msgstr ""
+"Deselezionare uno strumento vieta la stessa operazione anche tramite gli "
+"strumenti generici (creare, modificare, applicare operazioni): deselezionare"
+" « Aprire un ticket » impedisce di creare un ticket con « Creare uno o più "
+"oggetti ». Per togliere un intero ambito (tutte le azioni sui ticket, tutte "
+"le eliminazioni…), deseleziona invece il suo tipo di azione qui sotto."
+
+msgid ""
+"The same operation is also refused through the generic tools (create, "
+"update, apply operations)."
+msgstr ""
+"La stessa operazione viene rifiutata anche tramite gli strumenti generici "
+"(creare, modificare, applicare operazioni)."
+
+msgid "Vulnerability watch (VulnWatch)"
+msgstr "Monitoraggio delle vulnerabilità (VulnWatch)"
+
+msgid ""
+"Create or complete campaign tickets from alerts, set the criticality and "
+"exposure of an asset"
+msgstr ""
+"Creare o completare ticket di campagna a partire dagli avvisi, impostare la "
+"criticità e l'esposizione di un asset"
+
+msgid "Create or complete a vulnerability campaign ticket"
+msgstr "Creare o completare un ticket di campagna sulle vulnerabilità"
+
+msgid "Set the criticality and exposure of an asset"
+msgstr "Impostare la criticità e l'esposizione di un asset"
+
+msgid "VulnWatch campaign: %d alert(s)"
+msgstr "Campagna VulnWatch: %d avviso/i"
+
+msgid "VulnWatch context of %s"
+msgstr "Contesto VulnWatch di %s"
+
+msgid "Vulnerability (CVE) record"
+msgstr "Scheda di una vulnerabilità (CVE)"
+
+msgid "Vulnerability alerts"
+msgstr "Avvisi di vulnerabilità"
+
+msgid "Vulnerability overview"
+msgstr "Panoramica delle vulnerabilità"
+
+msgid "create or complete campaign tickets"
+msgstr "creare o completare ticket di campagna"
+
+msgid "detach alerts from their campaign"
+msgstr "staccare gli avvisi dalla loro campagna"
+
+msgid ""
+"partial: created tickets can be moved to the trash; follow-ups added to "
+"existing tickets and notifications stay"
+msgstr ""
+"parziale: i ticket creati possono essere spostati nel cestino; i followup "
+"aggiunti ai ticket esistenti e le notifiche restano"
+
+msgid "set the VulnWatch context of an asset"
+msgstr "impostare il contesto VulnWatch di un asset"
+
+msgid "yes (previous values)"
+msgstr "sì (valori precedenti)"
+
+msgid "Who can use the AI assistant"
+msgstr "Chi può usare l'assistente IA"
+
+msgid "Every GLPI account (within its rights)"
+msgstr "Ogni account GLPI (nei limiti dei suoi diritti)"
+
+msgid "Only the accounts, groups and profiles listed below"
+msgstr "Solo gli account, i gruppi e i profili indicati qui sotto"
+
+msgid "Allowed accounts"
+msgstr "Account consentiti"
+
+msgid "Allowed groups"
+msgstr "Gruppi consentiti"
+
+msgid "Allowed profiles"
+msgstr "Profili consentiti"
+
+msgid ""
+"An account is allowed if it has one of these profiles, whatever the profile "
+"used."
+msgstr ""
+"Un account è consentito se ha uno di questi profili, qualunque sia il "
+"profilo usato."
+
+msgid "Blocked accounts (refused in every mode, even administrators)"
+msgstr ""
+"Account bloccati (rifiutati in ogni modalità, anche gli amministratori)"
+
+msgid ""
+"Blocking revokes the tokens and OAuth accesses of the account at once and "
+"refuses any new one. GLPI access itself is not affected."
+msgstr ""
+"Il blocco revoca subito i token e gli accessi OAuth dell'account e rifiuta "
+"qualsiasi nuovo accesso. L'accesso a GLPI non viene toccato."
+
+msgid ""
+"A single token can also be revoked in « Active tokens » below, or on the "
+"user form (tab « AI assistant (MCP) »)."
+msgstr ""
+"Un singolo token può anche essere revocato in « Token attivi » qui sotto, o "
+"nella scheda dell'utente (scheda « Assistente IA (MCP) »)."
+
+msgid ""
+"Your administrator has not allowed this account to use an AI assistant with "
+"GLPI."
+msgstr ""
+"Il tuo amministratore non ha autorizzato questo account a usare un "
+"assistente IA con GLPI."
+
+msgid "This account is not allowed to use the AI assistant."
+msgstr "Questo account non è autorizzato a usare l'assistente IA."
+
+msgid "Revoke all tokens of this account"
+msgstr "Revoca tutti i token di questo account"
+
+msgid "Unblock AI assistant access"
+msgstr "Sblocca l'accesso all'assistente IA"
+
+msgid "Block AI assistant access (even administrators)"
+msgstr "Blocca l'accesso all'assistente IA (anche amministratori)"
+
+msgid "%d token(s) revoked."
+msgstr "%d token revocato/i."
+
+msgid "AI assistant access blocked, %d token(s) revoked."
+msgstr "Accesso all'assistente IA bloccato, %d token revocato/i."
+
+msgid "AI assistant access unblocked."
+msgstr "Accesso all'assistente IA sbloccato."
+
+msgid "API keys (personal tokens)"
+msgstr "Chiavi API (token personali)"
+
+msgid "Each user can create their own keys in their preferences"
+msgstr "Ogni utente può creare le proprie chiavi nelle sue preferenze"
+
+msgid ""
+"Only administrators create keys, from the user form (tab « AI assistant "
+"(MCP) »)"
+msgstr ""
+"Solo gli amministratori creano le chiavi, dalla scheda dell'utente (scheda «"
+" Assistente IA (MCP) »)"
+
+msgid ""
+"Existing keys keep working; users can still see and revoke their own keys. "
+"Connection by OAuth (claude.ai, ChatGPT…) is not affected: it is governed by"
+" the list above."
+msgstr ""
+"Le chiavi esistenti continuano a funzionare; gli utenti possono ancora "
+"vedere e revocare le proprie chiavi. La connessione tramite OAuth "
+"(claude.ai, ChatGPT…) non è interessata: dipende dall'elenco qui sopra."
+
+msgid "API keys are created by your GLPI administrator."
+msgstr "Le chiavi API vengono create dal tuo amministratore GLPI."
+
+msgid ""
+"Token generated. Copy it now and give it to the user through a secure "
+"channel."
+msgstr ""
+"Token generato. Copialo ora e consegnalo all'utente tramite un canale "
+"sicuro."
+
+msgid "Create a key for this account"
+msgstr "Crea una chiave per questo account"
+
+msgid ""
+"The key is shown once: give it to the user through a secure channel. It acts"
+" with this account's rights, never yours."
+msgstr ""
+"La chiave viene mostrata una sola volta: consegnala all'utente tramite un "
+"canale sicuro. Agisce con i diritti di questo account, mai con i tuoi."
+
+msgid ""
+"API keys are created by your GLPI administrator. You can still connect an "
+"assistant by OAuth (claude.ai, ChatGPT…) with the URL above, and revoke your"
+" keys here."
+msgstr ""
+"Le chiavi API vengono create dal tuo amministratore GLPI. Puoi comunque "
+"collegare un assistente tramite OAuth (claude.ai, ChatGPT…) con l'URL qui "
+"sopra e revocare qui le tue chiavi."
+
+msgid "You cannot create a key for this account."
+msgstr "Non puoi creare una chiave per questo account."
+
+msgid "General"
+msgstr "Generale"
+
+msgid "Access and keys"
+msgstr "Accesso e chiavi"
+
+msgid "Tools and rights"
+msgstr "Strumenti e diritti"
+
+msgid "AI clients"
+msgstr "Client IA"
+
+msgid "AI log"
+msgstr "Registro IA"
+
+msgid "AI actions to approve"
+msgstr "Azioni IA da approvare"
+
+msgid "AI actions waiting for your approval"
+msgstr "Azioni IA in attesa della tua approvazione"
+
+msgid ""
+"Sensitive actions proposed by an AI assistant on your behalf (permanent "
+"deletion, accounts, rights, configuration…) are only carried out after your "
+"decision here, logged in to GLPI with your own account. The assistant can "
+"never approve them itself."
+msgstr ""
+"Le azioni sensibili che un assistente IA propone per tuo conto (eliminazione"
+" definitiva, account, diritti, configurazione…) vengono eseguite solo dopo "
+"la tua decisione qui, collegato a GLPI con il tuo account. L'assistente non "
+"può mai approvarle da solo."
+
+msgid "expires %s"
+msgstr "scade il %s"
+
+msgid "Nothing to approve."
+msgstr "Niente da approvare."
+
+msgid "Recent decisions"
+msgstr "Decisioni recenti"
+
+msgid "See all AI actions to approve"
+msgstr "Vedi tutte le azioni IA da approvare"
+
+msgid "read"
+msgstr "letto"
+
+msgid "Read"
+msgstr "Consultazione"
+
+msgid "%1$d–%2$d of %3$d"
+msgstr "%1$d–%2$d di %3$d"
+
+msgid "Search"
+msgstr "Cerca"
+
+msgid "Text, tool, assistant, user or #"
+msgstr "Testo, strumento, assistente, utente o n."
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "All"
+msgstr "Tutti"
+
+msgid "Changes"
+msgstr "Modifiche"
+
+msgid "Reads"
+msgstr "Consultazioni"
+
+msgid "From"
+msgstr "Dal"
+
+msgid "To"
+msgstr "Al"
+
+msgid "Reset"
+msgstr "Azzera"
+
+msgid "No result."
+msgstr "Nessun risultato."
+
+msgid "Name, client identifier or redirection address"
+msgstr "Nome, identificativo del client o indirizzo di reindirizzamento"
+
+msgid "Active"
+msgstr "Attivi"
+
+msgid "Also log reads (searches, record views…) in the AI log"
+msgstr ""
+"Registrare anche le consultazioni (ricerche, schede lette…) nel registro IA"
+
+msgid "Keep reads (days, 0 = forever)"
+msgstr "Conservare le consultazioni (giorni, 0 = sempre)"
+
+msgid "Changes are always kept: they carry the undo."
+msgstr "Le modifiche sono sempre conservate: servono per l'annullamento."
+
+msgid "AI assistant activity (changes and reads)"
+msgstr "Attività dell'assistente IA (modifiche e consultazioni)"
+
+msgid "Backup of what was deleted"
+msgstr "Backup di ciò che è stato eliminato"
+
+msgid "Download CSV (%d item(s))"
+msgstr "Scarica il CSV (%d oggetto/i)"
+
+msgid "Orders (Order plugin)"
+msgstr "Ordini (plugin Gestione ordini)"
+
+msgid ""
+"Prepare orders and their lines, request or give their approval, record "
+"deliveries and bills"
+msgstr ""
+"Preparare gli ordini e le loro righe, richiedere o dare l'approvazione, "
+"registrare consegne e fatture"
+
+msgid "Search orders"
+msgstr "Cercare ordini"
+
+msgid "Order details"
+msgstr "Dettaglio di un ordine"
+
+msgid "Orders to follow up"
+msgstr "Ordini da seguire"
+
+msgid "Order catalog references"
+msgstr "Catalogo dei riferimenti d'ordine"
+
+msgid "Prepare an order"
+msgstr "Preparare un ordine"
+
+msgid "Update an order"
+msgstr "Modificare un ordine"
+
+msgid "Change the state of an order"
+msgstr "Cambiare lo stato di un ordine"
+
+msgid "Record an order delivery"
+msgstr "Registrare una consegna"
+
+msgid "Record an order bill"
+msgstr "Registrare una fattura d'ordine"
+
+msgid "yes (deletion of the created order)"
+msgstr "sì (eliminazione dell'ordine creato)"
+
+msgid "yes (deletion of the added lines)"
+msgstr "sì (eliminazione delle righe aggiunte)"
+
+msgid "yes (lines recreated)"
+msgstr "sì (righe ricreate)"
+
+msgid ""
+"partial: previous state restored, but links between the order and generated "
+"items are removed by the cancellation"
+msgstr ""
+"parziale: stato precedente ripristinato, ma l'annullamento rimuove i "
+"collegamenti tra l'ordine e il materiale generato"
+
+msgid "yes (previous state); notifications sent are not recalled"
+msgstr "sì (stato precedente); le notifiche inviate non vengono richiamate"
+
+msgid ""
+"partial: delivery cancelled and generated items moved to the trash; "
+"notifications and tickets already sent stay"
+msgstr ""
+"parziale: consegna annullata e materiale generato spostato nel cestino; "
+"notifiche e ticket già inviati restano"
+
+msgid "yes (bill deleted, lines detached)"
+msgstr "sì (fattura eliminata, righe scollegate)"
+
+msgid "create the order (draft)"
+msgstr "creare l'ordine (bozza)"
+
+msgid "update the order"
+msgstr "modificare l'ordine"
+
+msgid "add lines to the order"
+msgstr "aggiungere righe all'ordine"
+
+msgid "remove lines from the order"
+msgstr "rimuovere righe dall'ordine"
+
+msgid "record a delivery"
+msgstr "registrare una consegna"
+
+msgid "record a bill for the order"
+msgstr "registrare una fattura per l'ordine"
+
+msgid "Order « %s »"
+msgstr "Ordine «%s»"
+
+msgid "Update of order « %s »"
+msgstr "Modifica dell'ordine «%s»"
+
+msgid "%1$s: order « %2$s »"
+msgstr "%1$s: ordine «%2$s»"
+
+msgid "Delivery of %1$d unit(s) of order « %2$s »"
+msgstr "Consegna di %1$d unità dell'ordine «%2$s»"
+
+msgid "Bill %1$s for order « %2$s »"
+msgstr "Fattura %1$s dell'ordine «%2$s»"
+
+msgid "Order approval (financial commitment)"
+msgstr "Approvazione di un ordine (impegno di spesa)"
+
+msgid "Link existing items to an order"
+msgstr "Collegare materiale esistente a un ordine"
+
+msgid "yes (items detached, previous financial information restored)"
+msgstr ""
+"sì (materiale scollegato, informazioni finanziarie precedenti ripristinate)"
+
+msgid "link existing items to the order"
+msgstr "collegare materiale esistente all'ordine"
+
+msgid "Link %1$d item(s) to order « %2$s »"
+msgstr "Collegamento di %1$d materiale/i all'ordine «%2$s»"
+
+msgid "yes (previous warranty restored)"
+msgstr "sì (garanzia precedente ripristinata)"
+
+msgid "set the warranty of items from the order"
+msgstr "impostare la garanzia del materiale dell'ordine"
+
+msgid "Set the warranty of ordered items"
+msgstr "Impostare la garanzia del materiale ordinato"
+
+msgid "Warranty of %1$d item(s) from order « %2$s »"
+msgstr "Garanzia di %1$d materiale/i dell'ordine «%2$s»"

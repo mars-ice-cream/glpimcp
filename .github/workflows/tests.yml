@@ -19,7 +19,10 @@ jobs:
       - name: Tests unitaires
         run: php tests/unit/run.php
       - name: Traductions
-        run: sudo apt-get install -y gettext >/dev/null && msgfmt --check -o /dev/null locales/fr_FR.po
+        run: |
+          sudo apt-get install -y gettext >/dev/null
+          for po in locales/*.po; do msgfmt --check -o /dev/null "$po"; done
+          pip install -q polib && python3 tests/unit/locales_check.py
       - name: XML du catalogue
         run: python3 -c "import xml.dom.minidom,sys; xml.dom.minidom.parse('glpimcp.xml')"
 
@@ -80,6 +83,13 @@ jobs:
           git clone -q --depth 1 --branch v1-initial https://github.com/mars-ice-cream/vulnwatch "$RUNNER_TEMP/vulnwatch" \
             || git clone -q --depth 1 https://github.com/mars-ice-cream/vulnwatch "$RUNNER_TEMP/vulnwatch" || true
           echo "VULNWATCH_DIR=$RUNNER_TEMP/vulnwatch" >> "$GITHUB_ENV"
+      - name: Plugin Gestion des commandes (version adaptée à GLPI 11 ou 12)
+        run: |
+          tag=$([ "${GLPI_VERSION%%.*}" = "12" ] && echo 2.13.0 || echo 2.12.12)
+          if git clone -q --depth 1 --branch "$tag" https://github.com/pluginsGLPI/order "$RUNNER_TEMP/order" \
+            && (cd "$RUNNER_TEMP/order" && composer install --no-dev --no-interaction -q); then
+            echo "ORDER_DIR=$RUNNER_TEMP/order" >> "$GITHUB_ENV"
+          fi
       - name: GLPI jetable, plugin, données de test
         run: bash tests/e2e/ci_setup.sh
       - name: Tests de bout en bout

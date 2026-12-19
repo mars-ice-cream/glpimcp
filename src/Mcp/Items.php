@@ -251,6 +251,26 @@ final class Items
     }
 
     /**
+     * Copie complète d'un objet avant sa suppression (sauvegarde CSV) : tous les champs, textes non tronqués,
+     * libellés des valeurs liées, sans les champs secrets (mots de passe, jetons).
+     */
+    public static function backupFields(CommonDBTM $item): array
+    {
+        $out = [];
+        foreach ($item->fields as $field => $value) {
+            if (in_array($field, self::SECRET_FIELDS, true) || str_ends_with($field, '_token') || str_contains($field, 'passw')) {
+                continue;
+            }
+            $out[$field] = $value;
+            $label = self::fkLabel($field, $value);
+            if ($label !== null) {
+                $out[$field . ' (libellé)'] = $label;
+            }
+        }
+        return $out;
+    }
+
+    /**
      * Représentation « IA-friendly » d'un objet : champs utiles, valeurs liées lisibles,
      * sans champs secrets.
      */

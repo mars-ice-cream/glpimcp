@@ -13,7 +13,7 @@ use Glpi\Http\SessionManager;
 use Glpi\Plugin\Hooks;
 use GlpiPlugin\Glpimcp\Token;
 
-define('PLUGIN_GLPIMCP_VERSION', '1.8.0');
+define('PLUGIN_GLPIMCP_VERSION', '1.11.0');
 define('PLUGIN_GLPIMCP_MIN_GLPI', '11.0.0');
 define('PLUGIN_GLPIMCP_MAX_GLPI', '12.99.99');
 
@@ -75,9 +75,14 @@ function plugin_init_glpimcp(): void
     // Onglet « Assistant IA (MCP) » sur la fiche profil : outils et types d'action par profil
     Plugin::registerClass(\GlpiPlugin\Glpimcp\ProfilePolicy::class, ['addtabon' => ['Profile']]);
 
+    // Outils > Actions IA à valider (tout compte connecté) ; en interface simplifiée : menu Plugins
+    $menus = ['tools' => \GlpiPlugin\Glpimcp\ApprovalMenu::class];
+    $PLUGIN_HOOKS[Hooks::HELPDESK_MENU_ENTRY]['glpimcp'] = '/front/approval.php';
+    $PLUGIN_HOOKS[Hooks::HELPDESK_MENU_ENTRY_ICON]['glpimcp'] = 'ti ti-shield-check';
     if (Session::haveRight('config', UPDATE)) {
         $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['glpimcp'] = 'front/config.form.php';
         // Administration > Assistant IA (MCP)
-        $PLUGIN_HOOKS[Hooks::MENU_TOADD]['glpimcp'] = ['admin' => \GlpiPlugin\Glpimcp\Menu::class];
+        $menus['admin'] = \GlpiPlugin\Glpimcp\Menu::class;
     }
+    $PLUGIN_HOOKS[Hooks::MENU_TOADD]['glpimcp'] = $menus;
 }

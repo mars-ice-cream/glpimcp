@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.11.0 — 2026-12-19
+Version complète, sans version payante : tout ce qui était réservé à une diffusion privée est inclus.
+- **Outils avancés** (14) et **commandes rapides** (7) : paramétrage guidé, catalogue logiciel, formulaires,
+  règles, analyse d'impact, qualité des tickets. Mêmes garanties que le socle (droits, aperçu, confirmation,
+  interrupteurs, journal, annulation).
+- **Gestion des commandes** (plugin Order 2.12 / 2.13) : recherche, fiche, suivi, catalogue, création,
+  modification, demande de validation et validation (avec approbation humaine dans GLPI), annulation,
+  réception totale ou partielle avec génération du matériel, rattachement de matériel déjà inventorié,
+  garanties (à la réception, au rattachement ou en lot, suivi des expirations), factures. Les outils
+  génériques ne peuvent pas écrire dans les objets du plugin.
+- **Administration en onglets** : Général, Accès et clés, Outils et droits, Clients IA, Journal.
+- **Page « Actions IA à valider »** (menu Outils, et interface simplifiée) : chaque utilisateur voit et
+  approuve ses propres actions en attente ; l'assistant ne peut pas approuver.
+- **Création des clés API** : par chaque utilisateur (défaut) ou seulement par un administrateur, depuis
+  la fiche du compte (journalisé).
+- **Journal des consultations** : les lectures de l'assistant sont journalisées (désactivable, durée de
+  conservation réglable) ; journal et liste des clients IA avec recherche, filtres et pagination.
+- **Sauvegarde CSV** de tout ce que l'assistant supprime (corbeille, suppression définitive, liens
+  retirés), téléchargeable par l'auteur et les administrateurs ; formules neutralisées.
+- **Langues** : français (France, Belgique), néerlandais (Pays-Bas, Belgique), allemand, italien,
+  portugais, espagnol.
+- **GLPI 12** : un administrateur peut de nouveau gérer les clés et le blocage des autres comptes depuis
+  leur fiche (vérification de droit adaptée à GLPI 12).
+- Tests : scénarios de bout en bout pour chaque nouveauté (commandes avec le plugin Order sur GLPI 11 et 12),
+  contrôle des traductions, tests unitaires de la sauvegarde CSV.
+
 ## 1.8.0 — 2026-11-13
 - **Qui peut utiliser l'assistant IA** (Administration > Assistant IA (MCP)) : tous les comptes, ou seulement
   les comptes, groupes et profils autorisés. Hors liste : création de jeton et connexion OAuth refusées,

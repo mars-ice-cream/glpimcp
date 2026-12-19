@@ -380,6 +380,13 @@ final class PendingActions
         if (($journal['irréversible'] ?? []) !== []) {
             $out['non_annulable'] = $journal['irréversible'];
         }
+        if (($journal['sauvegarde'] ?? []) !== [] && $log_id > 0) {
+            $out['sauvegarde_csv'] = [
+                'éléments' => count($journal['sauvegarde']),
+                'url'      => \GlpiPlugin\Glpimcp\Backup::url($log_id),
+                'note'     => "Copie de ce qui a été supprimé, téléchargeable par l'utilisateur connecté à GLPI (lien à lui donner).",
+            ];
+        }
         if ($undoability['effets_externes'] !== []) {
             $out['effets_hors_base'] = $undoability['effets_externes'];
         }

@@ -46,6 +46,12 @@ final class Approval
                 }
             }
         }
+        foreach ($ops as $op) {
+            if (!$rollback && \GlpiPlugin\Glpimcp\Integrations\OrderPlugin::needsApproval($op)) {
+                // Valider une commande engage une dépense : l'utilisateur la valide lui-même dans GLPI
+                $reasons['order_validation'] = __('Order approval (financial commitment)', 'glpimcp');
+            }
+        }
         if ($rollback && !empty($meta['force'])) {
             $reasons['force'] = __('Forced undo despite changes made since the AI action', 'glpimcp');
         }

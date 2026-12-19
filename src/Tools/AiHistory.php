@@ -38,7 +38,8 @@ class AiHistory extends Tool
             'log_id'    => self::int('Détail d\'une entrée'),
             'all_users' => self::bool('Toutes les personnes (administrateurs uniquement)'),
             'users_id'  => self::int('Filtrer sur un utilisateur (administrateurs)'),
-            'status'    => self::str('Filtrer sur un statut', ['exécuté', 'échec', 'refusé', 'annulé']),
+            'status'    => self::str('Filtrer sur un statut', ['exécuté', 'échec', 'refusé', 'annulé', 'lu']),
+            'include_reads' => self::bool('Inclure les consultations (lectures) de l\'assistant (défaut : modifications seulement)'),
             'query'     => self::str('Texte dans le résumé'),
             'limit'     => self::int('Nombre max (défaut 20)'),
         ]);
@@ -57,7 +58,7 @@ class AiHistory extends Tool
             return Rollback::describe($row, true);
         }
 
-        $where = [];
+        $where = empty($args['include_reads']) ? ['kind' => AuditLog::KIND_CHANGE] : [];
         if (!$is_admin || (empty($args['all_users']) && empty($args['users_id']))) {
             $where['users_id'] = $ctx->users_id;
         } elseif (!empty($args['users_id'])) {
