@@ -1020,16 +1020,6 @@ final class OrderPlugin
     private static function previewUndo(array $op): array
     {
         $order = self::loadOrder((int) $op['id'], UPDATE);
-        foreach ((array) ($op['items'] ?? []) as $it) {
-            if (($op['action'] ?? '') === 'warranty_restore') {
-                self::assertInfocomUnchanged((string) $it['itemtype'], (int) $it['items_id'], (array) ($it['after'] ?? []));
-            }
-        }
-        foreach ((array) ($op['pairs'] ?? []) as $p) {
-            if (($op['action'] ?? '') === 'link_cancel') {
-                self::assertInfocomUnchanged((string) $p['itemtype'], (int) $p['items_id'], (array) ($p['after'] ?? []));
-            }
-        }
         $labels = [
             'state_restore'    => 'remettre l\'état « ' . self::stateLabel((int) ($op['state'] ?? 0)) . ' »',
             'reception_cancel' => 'annuler la réception de ' . count((array) ($op['details'] ?? [])) . ' unité(s)'
@@ -1379,33 +1369,15 @@ final class OrderPlugin
         return $item;
     }
 
-    /** Infocom d'un matériel (pour l'état enregistré au journal : détection des conflits à l'annulation) */
+    /**
+     * Infocom d'un matériel, enregistré dans l'état du journal : une modification faite depuis l'action IA est un conflit
+     * au plan d'annulation (annulation forcée possible, avec approbation humaine), et un changement survenu entre l'aperçu
+     * de l'annulation et sa confirmation la bloque (Rollback::recheck).
+     */
     private static function infocom(string $itemtype, int $items_id): ?\Infocom
     {
         $ic = new \Infocom();
         return $ic->getFromDBforDevice($itemtype, $items_id) ? $ic : null;
-    }
-
-    /**
-     * Annulation : les informations financières doivent être celles laissées par l'action IA.
-     * Modifiées depuis (par quelqu'un, ou entre l'aperçu de l'annulation et sa confirmation) : conflit, rien n'est écrasé.
-     */
-    private static function assertInfocomUnchanged(string $itemtype, int $items_id, array $after): void
-    {
-        if ($after === []) {
-            return;
-        }
-        $now = self::infocomSnapshot($itemtype, $items_id) ?? [];
-        $changed = [];
-        foreach ($after as $f => $v) {
-            if ((string) ($now[$f] ?? '') !== (string) ($v ?? '')) {
-                $changed[] = self::INFOCOM_FIELDS[$f] ?? $f;
-            }
-        }
-        if ($changed !== []) {
-            throw new ToolException('Conflit : les informations financières de « ' . self::assetName($itemtype, $items_id) . ' » ont été modifiées depuis l\'action IA ('
-                . implode(', ', $changed) . '). L\'annuler écraserait ces modifications : rien n\'a été changé.');
-        }
     }
 
     private static function infocomSnapshot(string $itemtype, int $items_id): ?array
@@ -1574,8 +1546,7 @@ final class OrderPlugin
             if (!empty($op['warranty'])) {
                 self::applyWarranty($item->getType(), $item->getID(), $item->getEntityID(), $op['warranty'], self::warrantyDate($op['warranty'], $order, $d->fields));
             }
-            $after = array_intersect_key(self::infocomSnapshot($item->getType(), $item->getID()) ?? [], self::INFOCOM_FIELDS);
-            $undo_pairs[] = ['detail' => $d->getID(), 'itemtype' => $item->getType(), 'items_id' => $item->getID(), 'infocom' => $snapshot, 'received' => $received, 'after' => $after];
+            $undo_pairs[] = ['detail' => $d->getID(), 'itemtype' => $item->getType(), 'items_id' => $item->getID(), 'infocom' => $snapshot, 'received' => $received];
             if ($ic = self::infocom($item->getType(), $item->getID())) {
                 $states[] = $ic;
             }
@@ -1813,8 +1784,6 @@ final class OrderPlugin
             $snapshots[] = ['itemtype' => $item->getType(), 'items_id' => $item->getID(),
                 'before' => $snap ? array_intersect_key($snap, array_flip(['warranty_date', 'warranty_duration', 'warranty_info'])) : null];
             self::applyWarranty($item->getType(), $item->getID(), $item->getEntityID(), $it, $it['date'] ?? null);
-            $snapshots[array_key_last($snapshots)]['after'] = array_intersect_key(self::infocomSnapshot($item->getType(), $item->getID()) ?? [],
-                array_flip(['warranty_date', 'warranty_duration', 'warranty_info']));
             if ($ic = self::infocom($item->getType(), $item->getID())) {
                 $states[] = $ic;
             }

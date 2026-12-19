@@ -1440,6 +1440,9 @@ def commandes_si_le_plugin_est_actif():
     # Garantie retouchée par quelqu'un après l'action IA : l'annulation ne l'écrase pas (au plan, puis entre aperçu et confirmation)
     db(f"UPDATE glpi_infocoms SET warranty_info='Extension 2 ans' WHERE itemtype='Computer' AND items_id={first_pc}")
     refused(TOK["admin"], "glpi_rollback_action", {"log_id": w["journal_id"]}, contains="modifi")
+    forced = ok(TOK["admin"], "glpi_rollback_action", {"log_id": w["journal_id"], "force": True})
+    assert forced.get("approbation_humaine", {}).get("requise"), forced
+    ok(TOK["admin"], "glpi_cancel_action", {"confirmation_id": forced["confirmation_id"]})
     db(f"UPDATE glpi_infocoms SET warranty_info='Garantie constructeur' WHERE itemtype='Computer' AND items_id={first_pc}")
     u = ok(TOK["admin"], "glpi_rollback_action", {"log_id": w["journal_id"]})
     db(f"UPDATE glpi_infocoms SET warranty_info='Extension 2 ans' WHERE itemtype='Computer' AND items_id={first_pc}")
