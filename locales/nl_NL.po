@@ -1,0 +1,1506 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: glpimcp\n"
+"Language-Team: Dutch\n"
+"Language: nl_NL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid ""
+"%d tools exposed. Each user generates their own token in My settings > AI "
+"assistant (MCP); the assistant then acts with exactly that user's rights."
+msgstr ""
+"%d tools beschikbaar. Elke gebruiker maakt zijn eigen token aan in Mijn "
+"instellingen > AI-assistent (MCP); de assistent handelt dan met precies de "
+"rechten van die gebruiker."
+
+msgid "AI assistant (MCP)"
+msgstr "AI-assistent (MCP)"
+
+msgid "Active tokens"
+msgstr "Actieve tokens"
+
+msgid "Changes made through the AI assistant (last 200)"
+msgstr "Wijzigingen via de AI-assistent (laatste 200)"
+
+msgid "Configuration updated"
+msgstr "Configuratie bijgewerkt"
+
+msgid "Confirmation of AI changes"
+msgstr "Bevestiging van AI-wijzigingen"
+
+msgid "Connect an AI assistant to GLPI"
+msgstr "Een AI-assistent met GLPI verbinden"
+
+msgid "Copy this token now, it will not be shown again:"
+msgstr "Kopieer dit token nu, het wordt niet opnieuw getoond:"
+
+msgid "Default profile"
+msgstr "Standaardprofiel"
+
+msgid "Every change is previewed and must be confirmed (recommended)"
+msgstr ""
+"Elke wijziging wordt vooraf getoond en moet worden bevestigd (aanbevolen)"
+
+msgid "Generate a token"
+msgstr "Token aanmaken"
+
+msgid "Last use"
+msgstr "Laatste gebruik"
+
+msgid "MCP server URL"
+msgstr "URL van de MCP-server"
+
+msgid "Max results per search"
+msgstr "Max. resultaten per zoekopdracht"
+
+msgid "Never expires"
+msgstr "Verloopt nooit"
+
+msgid "No token yet."
+msgstr "Nog geen token."
+
+msgid ""
+"Only sensitive changes (deletions, rights, configuration, users…) must be "
+"confirmed"
+msgstr ""
+"Alleen gevoelige wijzigingen (verwijderingen, rechten, configuratie, "
+"gebruikers…) moeten worden bevestigd"
+
+msgid "Preview validity (minutes)"
+msgstr "Geldigheid van een voorbeeld (minuten)"
+
+msgid "Profile used by the assistant"
+msgstr "Profiel gebruikt door de assistent"
+
+msgid "Revoke"
+msgstr "Intrekken"
+
+msgid "Revoked"
+msgstr "Ingetrokken"
+
+msgid "Send it in the HTTP header: Authorization: Bearer &lt;token&gt;"
+msgstr "Stuur het mee in de HTTP-header: Authorization: Bearer &lt;token&gt;"
+
+msgid "Summary"
+msgstr "Samenvatting"
+
+msgid ""
+"The assistant acts within your GLPI rights, limited to the profile and "
+"entity chosen for each token. Changes are previewed (unless the "
+"administrator chose immediate application of ordinary changes); critical "
+"actions always require your own approval in GLPI."
+msgstr ""
+"De assistent handelt binnen uw GLPI-rechten, beperkt tot het profiel en de "
+"entiteit die voor elk token zijn gekozen. Wijzigingen worden vooraf getoond "
+"(tenzij de beheerder heeft gekozen voor directe toepassing van gewone "
+"wijzigingen); kritieke acties vereisen altijd uw eigen goedkeuring in GLPI."
+
+msgid "Token generated. Copy it now."
+msgstr "Token aangemaakt. Kopieer het nu."
+
+msgid "Token revoked."
+msgstr "Token ingetrokken."
+
+msgid "Token"
+msgstr "Token"
+
+msgid "Tool"
+msgstr "Tool"
+
+msgid "Validity"
+msgstr "Geldigheid"
+
+msgid "You cannot revoke this token."
+msgstr "U kunt dit token niet intrekken."
+
+msgid "MCP token"
+msgid_plural "MCP tokens"
+msgstr[0] "MCP-token"
+msgstr[1] "MCP-tokens"
+
+msgid "AI action #%1$d undone (log #%2$d)."
+msgstr "AI-actie #%1$d ongedaan gemaakt (logboek #%2$d)."
+
+msgid "AI action #%d"
+msgstr "AI-actie #%d"
+
+msgid "AI actions made with this account"
+msgstr "AI-acties uitgevoerd met dit account"
+
+msgid "Assistant"
+msgstr "Assistent"
+
+msgid "Cannot be undone:"
+msgstr "Kan niet ongedaan worden gemaakt:"
+
+msgid "Changed since the AI action (will be overwritten):"
+msgstr "Gewijzigd sinds de AI-actie (wordt overschreven):"
+
+msgid "Confirm the undo"
+msgstr "Ongedaan maken bevestigen"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "No AI action yet."
+msgstr "Nog geen AI-actie."
+
+msgid "Notes:"
+msgstr "Opmerkingen:"
+
+msgid "Nothing was modified."
+msgstr "Er is niets gewijzigd."
+
+msgid "Show the undo anyway"
+msgstr "Ongedaan maken toch tonen"
+
+msgid ""
+"The following steps will be applied, in a single transaction (all or "
+"nothing), with your GLPI rights:"
+msgstr ""
+"De volgende stappen worden in één transactie (alles of niets) uitgevoerd, "
+"met uw GLPI-rechten:"
+
+msgid "Undo this action"
+msgstr "Deze actie ongedaan maken"
+
+msgid "Undoes"
+msgstr "Maakt ongedaan"
+
+msgid "Undone by"
+msgstr "Ongedaan gemaakt door"
+
+msgid "Undo…"
+msgstr "Ongedaan maken…"
+
+msgid "What was done"
+msgstr "Wat er is gedaan"
+
+msgid "undo of #%d"
+msgstr "ongedaan maken van #%d"
+
+msgid "undone (#%d)"
+msgstr "ongedaan gemaakt (#%d)"
+
+msgid "%s wants to access your GLPI"
+msgstr "%s wil toegang tot uw GLPI"
+
+msgid "Access token lifetime (seconds)"
+msgstr "Levensduur van een toegangstoken (seconden)"
+
+msgid "Active users"
+msgstr "Actieve gebruikers"
+
+msgid "After approval you will be redirected to %s."
+msgstr "Na goedkeuring wordt u doorgestuurd naar %s."
+
+msgid "Allow"
+msgstr "Toestaan"
+
+msgid ""
+"Allow AI clients to register automatically (needed by claude.ai and ChatGPT)"
+msgstr ""
+"AI-clients toestaan zich automatisch te registreren (nodig voor claude.ai en"
+" ChatGPT)"
+
+msgid "Allow connection through OAuth (user logs in to GLPI and approves)"
+msgstr ""
+"Verbinding via OAuth toestaan (de gebruiker meldt zich aan bij GLPI en keurt"
+" goed)"
+
+msgid "Deny"
+msgstr "Weigeren"
+
+msgid "Disable and cut access"
+msgstr "Uitschakelen en toegang afsluiten"
+
+msgid "Disabled"
+msgstr "Uitgeschakeld"
+
+msgid "Enable"
+msgstr "Inschakelen"
+
+msgid ""
+"Changes are previewed before being applied (unless the administrator chose "
+"immediate application of ordinary changes); critical actions require your "
+"own approval in GLPI. What can be undone is shown, and undone from the AI "
+"journal."
+msgstr ""
+"Wijzigingen worden vooraf getoond voordat ze worden toegepast (tenzij de "
+"beheerder heeft gekozen voor directe toepassing van gewone wijzigingen); "
+"kritieke acties vereisen uw eigen goedkeuring in GLPI. Wat ongedaan kan "
+"worden gemaakt, wordt getoond en via het AI-logboek ongedaan gemaakt."
+
+msgid ""
+"It will act as %s, limited to the profile chosen below — it will never be "
+"able to use another profile with this access."
+msgstr ""
+"Hij handelt als %s, beperkt tot het hieronder gekozen profiel — met deze "
+"toegang kan hij nooit een ander profiel gebruiken."
+
+msgid "No AI client connected through OAuth yet."
+msgstr "Nog geen AI-client verbonden via OAuth."
+
+msgid "Redirection"
+msgstr "Doorverwijzing"
+
+msgid "Registered AI clients (OAuth)"
+msgstr "Geregistreerde AI-clients (OAuth)"
+
+msgid "Remote AI connectors (OAuth): claude.ai, ChatGPT, Le Chat…"
+msgstr "Externe AI-connectoren (OAuth): claude.ai, ChatGPT, Le Chat…"
+
+msgid ""
+"The application URL is not in HTTPS: claude.ai and ChatGPT will refuse to "
+"connect. Set a public HTTPS URL in Setup > General."
+msgstr ""
+"De URL van de applicatie is niet in HTTPS: claude.ai en ChatGPT weigeren te "
+"verbinden. Stel een openbare HTTPS-URL in via Instellingen > Algemeen."
+
+msgid ""
+"You can revoke this access at any time in My settings > AI assistant (MCP)."
+msgstr ""
+"U kunt deze toegang op elk moment intrekken in Mijn instellingen > AI-"
+"assistent (MCP)."
+
+msgid "Actions allowed for the AI assistant"
+msgstr "Acties toegestaan voor de AI-assistent"
+
+msgid ""
+"These switches come on top of GLPI rights: an action must be allowed by the "
+"user's profile AND enabled here. Risky actions are disabled by default. "
+"Every change is recorded in the AI log."
+msgstr ""
+"Deze schakelaars gelden bovenop de GLPI-rechten: een actie moet zijn "
+"toegestaan door het profiel van de gebruiker ÉN hier zijn ingeschakeld. "
+"Risicovolle acties zijn standaard uitgeschakeld. Elke wijziging wordt "
+"vastgelegd in het AI-logboek."
+
+msgid "risky"
+msgstr "risicovol"
+
+msgid ""
+"Reading is always allowed (within GLPI rights). Remote access to files from "
+"URLs is never available."
+msgstr ""
+"Lezen is altijd toegestaan (binnen de GLPI-rechten). Externe toegang tot "
+"bestanden via URL's is nooit beschikbaar."
+
+msgid ""
+"The assistant will reach GLPI through the relay server %s, authorised by "
+"your administrator."
+msgstr ""
+"De assistent bereikt GLPI via de relayserver %s, goedgekeurd door uw "
+"beheerder."
+
+msgid "Trusted relay servers (one MCP URL per line, e.g. Dokore)"
+msgstr "Vertrouwde relayservers (één MCP-URL per regel, bijv. Dokore)"
+
+msgid ""
+"An AI client connected to such a relay can obtain a token here; the relay "
+"forwards it and GLPI rights still apply. Leave empty if you do not use one."
+msgstr ""
+"Een AI-client die met zo'n relay is verbonden, kan hier een token krijgen; "
+"de relay stuurt het door en de GLPI-rechten blijven gelden. Leeg laten als u"
+" er geen gebruikt."
+
+msgid "(with sub-entities)"
+msgstr "(met subentiteiten)"
+
+msgid "AI assistant: approval"
+msgstr "AI-assistent: goedkeuring"
+
+msgid ""
+"Action approved. You can tell the assistant to go ahead: it will now be able"
+" to confirm it."
+msgstr ""
+"Actie goedgekeurd. U kunt de assistent laten doorgaan: hij kan ze nu "
+"bevestigen."
+
+msgid "Action refused. Nothing has been changed."
+msgstr "Actie geweigerd. Er is niets gewijzigd."
+
+msgid "Actions waiting for your approval"
+msgstr "Acties die op uw goedkeuring wachten"
+
+msgid "All entities of the profile"
+msgstr "Alle entiteiten van het profiel"
+
+msgid ""
+"All sensitive actions (also trash, rules, entities, SLA, notifications, "
+"merges)"
+msgstr ""
+"Alle gevoelige acties (ook prullenbak, regels, entiteiten, SLA, meldingen, "
+"samenvoegingen)"
+
+msgid "An AI assistant asks to perform a critical action on your behalf"
+msgstr "Een AI-assistent vraagt om namens u een kritieke actie uit te voeren"
+
+msgid "Approved by"
+msgstr "Goedgekeurd door"
+
+msgid "Approved, waiting for the assistant to execute it"
+msgstr "Goedgekeurd, wacht op uitvoering door de assistent"
+
+msgid "Before → after / values"
+msgstr "Voor → na / waarden"
+
+msgid "Being executed"
+msgstr "Wordt uitgevoerd"
+
+msgid "Can be undone"
+msgstr "Kan ongedaan worden gemaakt"
+
+msgid "Cancelled"
+msgstr "Geannuleerd"
+
+msgid "Choose the profile the assistant will be limited to."
+msgstr "Kies het profiel waartoe de assistent wordt beperkt."
+
+msgid ""
+"Critical actions (permanent deletion, users and groups, profile rights, "
+"configuration, forced undo)"
+msgstr ""
+"Kritieke acties (definitief verwijderen, gebruikers en groepen, "
+"profielrechten, configuratie, geforceerd ongedaan maken)"
+
+msgid ""
+"Effects outside the GLPI database (e-mails already sent, calls to external "
+"services by other plugins) cannot be undone by the AI journal."
+msgstr ""
+"Effecten buiten de GLPI-database (al verzonden e-mails, aanroepen van "
+"externe diensten door andere plugins) kunnen niet via het AI-logboek "
+"ongedaan worden gemaakt."
+
+msgid "Entity"
+msgstr "Entiteit"
+
+msgid "Exact changes"
+msgstr "Exacte wijzigingen"
+
+msgid "Executed"
+msgstr "Uitgevoerd"
+
+msgid "Expires on"
+msgstr "Verloopt op"
+
+msgid "Failed (nothing was applied)"
+msgstr "Mislukt (er is niets toegepast)"
+
+msgid ""
+"Fixed limit: the assistant can never use another profile with this token."
+msgstr ""
+"Vaste grens: met dit token kan de assistent nooit een ander profiel "
+"gebruiken."
+
+msgid "Forced: these later changes will be overwritten:"
+msgstr "Geforceerd: deze latere wijzigingen worden overschreven:"
+
+msgid "Human approval in GLPI"
+msgstr "Menselijke goedkeuring in GLPI"
+
+msgid "I have checked and I approve"
+msgstr "Ik heb het gecontroleerd en keur het goed"
+
+msgid "Include sub-entities"
+msgstr "Subentiteiten meenemen"
+
+msgid "Obsolete: data changed since the preview"
+msgstr "Verouderd: gegevens gewijzigd sinds het voorbeeld"
+
+msgid ""
+"Ordinary changes are applied immediately; only sensitive ones need a "
+"confirmation"
+msgstr ""
+"Gewone wijzigingen worden direct toegepast; alleen gevoelige vereisen een "
+"bevestiging"
+
+msgid "Proposed on"
+msgstr "Voorgesteld op"
+
+msgid "Refuse"
+msgstr "Weigeren"
+
+msgid "Refused"
+msgstr "Geweigerd"
+
+msgid "Target"
+msgstr "Doel"
+
+msgid ""
+"The confirmation is a second call made by the assistant: it does not prove "
+"that a human saw the preview."
+msgstr ""
+"De bevestiging is een tweede aanroep door de assistent: ze bewijst niet dat "
+"een mens het voorbeeld heeft gezien."
+
+msgid ""
+"The user approves in GLPI, logged in with their own account: the assistant "
+"cannot do it."
+msgstr ""
+"De gebruiker keurt goed in GLPI, aangemeld met zijn eigen account: de "
+"assistent kan dat niet doen."
+
+msgid "This entity is not reachable with the chosen profile."
+msgstr "Deze entiteit is niet bereikbaar met het gekozen profiel."
+
+msgid "This is the undo of AI action #%d."
+msgstr "Dit is het ongedaan maken van AI-actie #%d."
+
+msgid ""
+"This proposal does not exist, has expired, or does not concern your account."
+msgstr "Dit voorstel bestaat niet, is verlopen of betreft uw account niet."
+
+msgid "Waiting for your decision"
+msgstr "Wacht op uw beslissing"
+
+msgid "Warnings"
+msgstr "Waarschuwingen"
+
+msgid "Why your approval is required:"
+msgstr "Waarom uw goedkeuring nodig is:"
+
+msgid "all entities of the profile"
+msgstr "alle entiteiten van het profiel"
+
+msgid "expired"
+msgstr "verlopen"
+
+msgid "A managed client needs an imposed profile."
+msgstr "Een beheerde client heeft een opgelegd profiel nodig."
+
+msgid "Abuse protection (all tokens)"
+msgstr "Misbruikbeveiliging (alle tokens)"
+
+msgid ""
+"Limits per token or per account, 0 = unlimited. Beyond the threshold of "
+"refusals within 10 minutes, the token is suspended and the administrators "
+"are alerted by e-mail."
+msgstr ""
+"Limieten per token of per account, 0 = onbeperkt. Boven de drempel van "
+"weigeringen binnen 10 minuten wordt het token geschorst en worden de "
+"beheerders per e-mail gewaarschuwd."
+
+msgid "Requests per minute per token"
+msgstr "Verzoeken per minuut per token"
+
+msgid "Changes per hour per account"
+msgstr "Wijzigingen per uur per account"
+
+msgid "Tickets created per hour per account"
+msgstr "Aangemaakte tickets per uur per account"
+
+msgid "Suspend a token after N refusals in 10 min"
+msgstr "Een token schorsen na N weigeringen in 10 min"
+
+msgid "Alert e-mails (suspended token, client quota reached)"
+msgstr "Waarschuwingsmails (geschorst token, quotum van client bereikt)"
+
+msgid "Trusted reverse proxies (IP or CIDR)"
+msgstr "Vertrouwde reverse proxy's (IP of CIDR)"
+
+msgid ""
+"Only behind these proxies is X-Forwarded-For used to know the client IP (IP "
+"restrictions of AI clients)."
+msgstr ""
+"Alleen achter deze proxy's wordt X-Forwarded-For gebruikt om het IP-adres "
+"van de client te bepalen (IP-beperkingen van AI-clients)."
+
+msgid "Company policy"
+msgstr "Bedrijfsbeleid"
+
+msgid "Managed by the company"
+msgstr "Beheerd door het bedrijf"
+
+msgid "No consent page (access granted after GLPI / SSO login)"
+msgstr ""
+"Geen toestemmingspagina (toegang verleend na aanmelding bij GLPI / SSO)"
+
+msgid "Imposed profile"
+msgstr "Opgelegd profiel"
+
+msgid "Days"
+msgstr "Dagen"
+
+msgid "Allowed IPs (CIDR)"
+msgstr "Toegestane IP's (CIDR)"
+
+msgid "Req./min"
+msgstr "Verz./min"
+
+msgid "Changes/h per account"
+msgstr "Wijzigingen/u per account"
+
+msgid "Tickets/h per account"
+msgstr "Tickets/u per account"
+
+msgid "Changes/h whole client"
+msgstr "Wijzigingen/u hele client"
+
+msgid "default"
+msgstr "standaard"
+
+msgid ""
+"Managed: only accounts having the imposed profile can connect, always with "
+"that profile. Never more rights than the account has."
+msgstr ""
+"Beheerd: alleen accounts met het opgelegde profiel kunnen verbinden, altijd "
+"met dat profiel. Nooit meer rechten dan het account heeft."
+
+msgid "Tokens suspended by abuse protection"
+msgstr "Tokens geschorst door de misbruikbeveiliging"
+
+msgid "Reactivate"
+msgstr "Opnieuw activeren"
+
+msgid ""
+"This assistant is reserved by your administrator to accounts with the "
+"profile \"%s\". Your account does not have it."
+msgstr ""
+"Deze assistent is door uw beheerder voorbehouden aan accounts met het "
+"profiel \"%s\". Uw account heeft dit profiel niet."
+
+msgid "%d tools allowed"
+msgstr "%d tools toegestaan"
+
+msgid ""
+"A checked tool is hidden from every AI assistant and refused, whatever the "
+"profile. It takes precedence over everything else."
+msgstr ""
+"Een aangevinkte tool wordt voor elke AI-assistent verborgen en geweigerd, "
+"ongeacht het profiel. Dit gaat boven alles."
+
+msgid "AI assistant"
+msgstr "AI-assistent"
+
+msgid "Action types"
+msgstr "Actietypes"
+
+msgid "Always available"
+msgstr "Altijd beschikbaar"
+
+msgid "Advanced tools"
+msgstr "Geavanceerde tools"
+
+msgid ""
+"Applies to every AI access (token or OAuth) that uses this profile. It can "
+"only restrict: the GLPI rights of the profile and the global settings "
+"(Administration > AI assistant (MCP)) always apply."
+msgstr ""
+"Geldt voor elke AI-toegang (token of OAuth) die dit profiel gebruikt. Het "
+"kan alleen beperken: de GLPI-rechten van het profiel en de algemene "
+"instellingen (Beheer > AI-assistent (MCP)) gelden altijd."
+
+msgid "Configure"
+msgstr "Configureren"
+
+msgid "Generic changes (subject to the action types)"
+msgstr "Algemene wijzigingen (afhankelijk van de actietypes)"
+
+msgid "No restriction"
+msgstr "Geen beperking"
+
+msgid ""
+"Open a profile to choose the tools and action types the AI assistant may use"
+" with it (tab « AI assistant (MCP) » of the profile)."
+msgstr ""
+"Open een profiel om te kiezen welke tools en actietypes de AI-assistent "
+"ermee mag gebruiken (tabblad \"AI-assistent (MCP)\" van het profiel)."
+
+msgid "Reading and discovery"
+msgstr "Lezen en verkennen"
+
+msgid "Remove the restrictions of this profile"
+msgstr "De beperkingen van dit profiel opheffen"
+
+msgid "Restrictions per profile"
+msgstr "Beperkingen per profiel"
+
+msgid "Tools"
+msgstr "Tools"
+
+msgid "Tools forbidden for everyone"
+msgstr "Tools verboden voor iedereen"
+
+msgid ""
+"Uncheck an action type to withdraw it from this profile, including through "
+"generic tools (create, update, apply operations)."
+msgstr ""
+"Vink een actietype uit om het aan dit profiel te onttrekken, ook via de "
+"algemene tools (aanmaken, wijzigen, bewerkingen toepassen)."
+
+msgid ""
+"Uncheck the tools this profile must not use. A tool added by a future "
+"version is allowed only if every tool is checked here."
+msgstr ""
+"Vink de tools uit die dit profiel niet mag gebruiken. Een tool die een "
+"toekomstige versie toevoegt, is alleen toegestaan als hier alle tools zijn "
+"aangevinkt."
+
+msgid "What the AI assistant can do with this profile"
+msgstr "Wat de AI-assistent met dit profiel kan doen"
+
+msgid "all tools"
+msgstr "alle tools"
+
+msgid "change"
+msgstr "wijzigen"
+
+msgid "disabled for everyone"
+msgstr "uitgeschakeld voor iedereen"
+
+msgid "forbidden for everyone"
+msgstr "verboden voor iedereen"
+
+msgid "withdrawn:"
+msgstr "onttrokken:"
+
+msgid ""
+"%d tools not shown: the GLPI rights of this profile do not give access to "
+"them"
+msgstr ""
+"%d tools niet getoond: de GLPI-rechten van dit profiel geven er geen toegang"
+" toe"
+
+msgid "%1$d IOC in incident %2$s"
+msgstr "%1$d IOC in incident %2$s"
+
+msgid "%1$d event(s) in the timeline of incident %2$s"
+msgstr "%1$d gebeurtenis(sen) in de tijdlijn van incident %2$s"
+
+msgid "%1$d tasks in project %2$s"
+msgstr "%1$d taken in project %2$s"
+
+msgid "AI action journal"
+msgstr "AI-actielogboek"
+
+msgid "Acceptance of approval request #%d"
+msgstr "Aanvaarding van goedkeuringsverzoek #%d"
+
+msgid "Actions awaiting confirmation"
+msgstr "Acties die op bevestiging wachten"
+
+msgid "Add %1$s on %2$s"
+msgstr "%1$s toevoegen aan %2$s"
+
+msgid "Add IOCs to an incident"
+msgstr "IOC's aan een incident toevoegen"
+
+msgid "Add a follow-up"
+msgstr "Een opvolging toevoegen"
+
+msgid "Add a project task"
+msgstr "Een projecttaak toevoegen"
+
+msgid "Add a task"
+msgstr "Een taak toevoegen"
+
+msgid "Add to an incident timeline"
+msgstr "Toevoegen aan de tijdlijn van een incident"
+
+msgid "Answer an approval request"
+msgstr "Een goedkeuringsverzoek beantwoorden"
+
+msgid "Apply a batch of operations (primitive)"
+msgstr "Een reeks bewerkingen toepassen (primitief)"
+
+msgid "Asset overview"
+msgstr "Overzicht van een asset"
+
+msgid "Assign / add an actor"
+msgstr "Een actor toewijzen / toevoegen"
+
+msgid "Available GLPI item types"
+msgstr "Beschikbare GLPI-objecttypes"
+
+msgid "Available forms"
+msgstr "Beschikbare formulieren"
+
+msgid "Bulk read (primitive)"
+msgstr "Bulklezen (primitief)"
+
+msgid "Cancel a pending action"
+msgstr "Een openstaande actie annuleren"
+
+msgid "Change of the rights of profile « %s »"
+msgstr "Wijziging van de rechten van profiel \"%s\""
+
+msgid "Change of the setup"
+msgstr "Wijziging van de configuratie"
+
+msgid "Change the general setup"
+msgstr "De algemene configuratie wijzigen"
+
+msgid "Change working entity"
+msgstr "Werkentiteit wijzigen"
+
+msgid "Confirm an action"
+msgstr "Een actie bevestigen"
+
+msgid "Create one or more items"
+msgstr "Een of meer objecten aanmaken"
+
+msgid "Creation of %d item(s)"
+msgstr "Aanmaak van %d object(en)"
+
+msgid "DELETE PERMANENTLY"
+msgstr "DEFINITIEF VERWIJDEREN"
+
+msgid "Declaration of security incident « %s »"
+msgstr "Melding van beveiligingsincident \"%s\""
+
+msgid "Declare a security incident"
+msgstr "Een beveiligingsincident melden"
+
+msgid "Delete items"
+msgstr "Objecten verwijderen"
+
+msgid "Deletion of %d item(s)"
+msgstr "Verwijdering van %d object(en)"
+
+msgid "Existing business rules"
+msgstr "Bestaande bedrijfsregels"
+
+msgid "Facts about the GLPI instance (primitive)"
+msgstr "Feiten over de GLPI-instantie (primitief)"
+
+msgid "Fields of an item type"
+msgstr "Velden van een objecttype"
+
+msgid "Fill in and submit a form"
+msgstr "Een formulier invullen en verzenden"
+
+msgid "Forced undo despite changes made since the AI action"
+msgstr "Geforceerd ongedaan maken ondanks wijzigingen sinds de AI-actie"
+
+msgid "Form question types"
+msgstr "Vraagtypes van formulieren"
+
+msgid "Full item record"
+msgstr "Volledige objectfiche"
+
+msgid "Full project"
+msgstr "Volledig project"
+
+msgid "Full security incident"
+msgstr "Volledig beveiligingsincident"
+
+msgid "Full ticket with history"
+msgstr "Volledig ticket met geschiedenis"
+
+msgid "GLPI session expired: start the connection again from the assistant."
+msgstr ""
+"GLPI-sessie verlopen: start de verbinding opnieuw vanuit de assistent."
+
+msgid "General setup of GLPI or of this plugin"
+msgstr "Algemene configuratie van GLPI of van deze plugin"
+
+msgid "List projects"
+msgstr "Projecten weergeven"
+
+msgid "My project tasks"
+msgstr "Mijn projecttaken"
+
+msgid "NO: permanent deletion"
+msgstr "NEE: definitieve verwijdering"
+
+msgid "No active GLPI profile."
+msgstr "Geen actief GLPI-profiel."
+
+msgid "Open a ticket"
+msgstr "Een ticket openen"
+
+msgid "Opening of ticket « %s »"
+msgstr "Opening van ticket \"%s\""
+
+msgid "Permanent deletion (irreversible)"
+msgstr "Definitief verwijderen (onomkeerbaar)"
+
+msgid "Private follow-up on %s"
+msgstr "Privé-opvolging op %s"
+
+msgid "Profile rights"
+msgstr "Profielrechten"
+
+msgid "Progress a remediation task"
+msgstr "Een herstelactie laten vorderen"
+
+msgid "Public follow-up on %s"
+msgstr "Openbare opvolging op %s"
+
+msgid "Questions of a form"
+msgstr "Vragen van een formulier"
+
+msgid "Read the general setup"
+msgstr "De algemene configuratie lezen"
+
+msgid "Refusal of approval request #%d"
+msgstr "Weigering van goedkeuringsverzoek #%d"
+
+msgid "Remediation task « %s »"
+msgstr "Herstelactie \"%s\""
+
+msgid "Search GLPI items"
+msgstr "GLPI-objecten zoeken"
+
+msgid "Search the knowledge base"
+msgstr "De kennisbank doorzoeken"
+
+msgid "Security incidents"
+msgstr "Beveiligingsincidenten"
+
+msgid ""
+"Sensitive operation (administrator's policy: approval of all sensitive "
+"operations)"
+msgstr ""
+"Gevoelige bewerking (beleid van de beheerder: goedkeuring van alle gevoelige"
+" bewerkingen)"
+
+msgid "Solution on %s"
+msgstr "Oplossing op %s"
+
+msgid "Solve a ticket"
+msgstr "Een ticket oplossen"
+
+msgid "Submission of form « %s »"
+msgstr "Verzending van formulier \"%s\""
+
+msgid "Task on %s"
+msgstr "Taak op %s"
+
+msgid "Task « %1$s » in project %2$s"
+msgstr "Taak \"%1$s\" in project %2$s"
+
+msgid "Undo a past AI action"
+msgstr "Een eerdere AI-actie ongedaan maken"
+
+msgid "Undo of AI action #%1$d of %2$s by %3$s: %4$s"
+msgstr "Ongedaan maken van AI-actie #%1$d van %2$s door %3$s: %4$s"
+
+msgid "Update a project task"
+msgstr "Een projecttaak bijwerken"
+
+msgid "Update of %d item(s)"
+msgstr "Bijwerking van %d object(en)"
+
+msgid "Update of task %s"
+msgstr "Bijwerking van taak %s"
+
+msgid "Update one or more items"
+msgstr "Een of meer objecten bijwerken"
+
+msgid "User accounts, groups or authorizations"
+msgstr "Gebruikersaccounts, groepen of machtigingen"
+
+msgid "Who am I in GLPI?"
+msgstr "Wie ben ik in GLPI?"
+
+msgid "add a destination"
+msgstr "een bestemming toevoegen"
+
+msgid "approved"
+msgstr "goedgekeurd"
+
+msgid "cancelled"
+msgstr "geannuleerd"
+
+msgid "change the profile rights"
+msgstr "de profielrechten wijzigen"
+
+msgid "change the setup"
+msgstr "de configuratie wijzigen"
+
+msgid "create"
+msgstr "aanmaken"
+
+msgid "executed"
+msgstr "uitgevoerd"
+
+msgid "failed"
+msgstr "mislukt"
+
+msgid "move to the trash"
+msgstr "naar de prullenbak verplaatsen"
+
+msgid ""
+"partial: created items can be deleted, notifications sent are not recalled"
+msgstr ""
+"gedeeltelijk: aangemaakte objecten kunnen worden verwijderd, verzonden "
+"meldingen worden niet teruggehaald"
+
+msgid "refused"
+msgstr "geweigerd"
+
+msgid "remove the link"
+msgstr "de koppeling verwijderen"
+
+msgid "restore from the trash"
+msgstr "terugzetten uit de prullenbak"
+
+msgid "submit the form"
+msgstr "het formulier verzenden"
+
+msgid "suspended"
+msgstr "geschorst"
+
+msgid "undo a software merge"
+msgstr "een software-samenvoeging ongedaan maken"
+
+msgid "update"
+msgstr "bijwerken"
+
+msgid "update destination #%d"
+msgstr "bestemming #%d bijwerken"
+
+msgid "yes"
+msgstr "ja"
+
+msgid ""
+"yes (deletion of the created item; notifications already sent are not "
+"recalled)"
+msgstr ""
+"ja (verwijdering van het aangemaakte object; al verzonden meldingen worden "
+"niet teruggehaald)"
+
+msgid "yes (link recreated)"
+msgstr "ja (koppeling hersteld)"
+
+msgid "yes (previous values), except special fields reported"
+msgstr "ja (vorige waarden), behalve gemelde speciale velden"
+
+msgid "yes (restore from the trash)"
+msgstr "ja (terugzetten uit de prullenbak)"
+
+msgid "yes (separation of the merged software)"
+msgstr "ja (scheiding van de samengevoegde software)"
+
+msgid "Assistance"
+msgstr "Ondersteuning"
+
+msgid ""
+"Create tickets, add follow-ups, tasks, solutions, actors, answer approval "
+"requests"
+msgstr ""
+"Tickets aanmaken, opvolgingen, taken, oplossingen en actoren toevoegen, "
+"goedkeuringsverzoeken beantwoorden"
+
+msgid "Fill in forms"
+msgstr "Formulieren invullen"
+
+msgid "Submit the forms of the service catalog on the user's behalf"
+msgstr "De formulieren van de servicecatalogus namens de gebruiker verzenden"
+
+msgid "Create and update items"
+msgstr "Objecten aanmaken en bijwerken"
+
+msgid ""
+"Hardware, locations, categories, statuses, contracts, entities, calendars, "
+"SLA…"
+msgstr ""
+"Hardware, locaties, categorieën, statussen, contracten, entiteiten, "
+"kalenders, SLA…"
+
+msgid "Security incidents (SecIncident)"
+msgstr "Beveiligingsincidenten (SecIncident)"
+
+msgid ""
+"Declare an incident, add to its timeline and IOCs, update remediation tasks."
+" Never deletion or closing"
+msgstr ""
+"Een incident melden, de tijdlijn en IOC's aanvullen, herstelacties "
+"bijwerken. Nooit verwijderen of afsluiten"
+
+msgid "Projects"
+msgstr "Projecten"
+
+msgid "Create and update project tasks, their team and their links to tickets"
+msgstr ""
+"Projecttaken, hun team en hun koppelingen met tickets aanmaken en bijwerken"
+
+msgid "Move to trash"
+msgstr "Naar de prullenbak"
+
+msgid "Move items to the trash (can be restored)"
+msgstr "Objecten naar de prullenbak verplaatsen (herstelbaar)"
+
+msgid "Delete permanently"
+msgstr "Definitief verwijderen"
+
+msgid "Irreversible deletion (except undoing an AI action)"
+msgstr ""
+"Onomkeerbare verwijdering (behalve door een AI-actie ongedaan te maken)"
+
+msgid "Design forms"
+msgstr "Formulieren ontwerpen"
+
+msgid "Create, merge, translate forms and their destinations"
+msgstr "Formulieren en hun bestemmingen aanmaken, samenvoegen en vertalen"
+
+msgid "Rules"
+msgstr "Regels"
+
+msgid "Ticket business rules, dictionary and software categories"
+msgstr "Bedrijfsregels voor tickets, woordenboek en softwarecategorieën"
+
+msgid "Software merge"
+msgstr "Software samenvoegen"
+
+msgid "Merge duplicate software in the catalog"
+msgstr "Dubbele software in de catalogus samenvoegen"
+
+msgid "Users and groups"
+msgstr "Gebruikers en groepen"
+
+msgid "Create or update accounts, groups and their authorizations"
+msgstr "Accounts, groepen en hun machtigingen aanmaken of wijzigen"
+
+msgid "Change the rights of a GLPI profile"
+msgstr "De rechten van een GLPI-profiel wijzigen"
+
+msgid "General setup"
+msgstr "Algemene configuratie"
+
+msgid "General GLPI settings (e-mails, security, inventory…)"
+msgstr "Algemene GLPI-instellingen (e-mails, beveiliging, inventaris…)"
+
+msgid "Undo from the journal"
+msgstr "Ongedaan maken via het logboek"
+
+msgid "Undo an action made by the AI (always with preview and confirmation)"
+msgstr ""
+"Een door de AI uitgevoerde actie ongedaan maken (altijd met voorbeeld en "
+"bevestiging)"
+
+msgid ""
+"Unchecking a tool also forbids the same operation through the generic tools "
+"(create, update, apply operations): unchecking « Open a ticket » prevents "
+"creating a ticket with « Create one or more items ». To withdraw a whole "
+"domain (all ticket actions, all deletions…), uncheck its action type below "
+"instead."
+msgstr ""
+"Een tool uitvinken verbiedt dezelfde bewerking ook via de algemene tools "
+"(aanmaken, wijzigen, bewerkingen toepassen): \"Een ticket openen\" uitvinken"
+" voorkomt het aanmaken van een ticket met \"Een of meer objecten aanmaken\"."
+" Om een heel domein te onttrekken (alle ticketacties, alle verwijderingen…),"
+" vinkt u liever hieronder het actietype uit."
+
+msgid ""
+"The same operation is also refused through the generic tools (create, "
+"update, apply operations)."
+msgstr ""
+"Dezelfde bewerking wordt ook geweigerd via de algemene tools (aanmaken, "
+"wijzigen, bewerkingen toepassen)."
+
+msgid "Vulnerability watch (VulnWatch)"
+msgstr "Kwetsbaarheidsbewaking (VulnWatch)"
+
+msgid ""
+"Create or complete campaign tickets from alerts, set the criticality and "
+"exposure of an asset"
+msgstr ""
+"Campagnetickets aanmaken of aanvullen op basis van waarschuwingen, de "
+"kriticiteit en blootstelling van een asset instellen"
+
+msgid "Create or complete a vulnerability campaign ticket"
+msgstr "Een ticket van een kwetsbaarheidscampagne aanmaken of aanvullen"
+
+msgid "Set the criticality and exposure of an asset"
+msgstr "De kriticiteit en blootstelling van een asset instellen"
+
+msgid "VulnWatch campaign: %d alert(s)"
+msgstr "VulnWatch-campagne: %d waarschuwing(en)"
+
+msgid "VulnWatch context of %s"
+msgstr "VulnWatch-context van %s"
+
+msgid "Vulnerability (CVE) record"
+msgstr "Fiche van een kwetsbaarheid (CVE)"
+
+msgid "Vulnerability alerts"
+msgstr "Kwetsbaarheidswaarschuwingen"
+
+msgid "Vulnerability overview"
+msgstr "Overzicht van kwetsbaarheden"
+
+msgid "create or complete campaign tickets"
+msgstr "campagnetickets aanmaken of aanvullen"
+
+msgid "detach alerts from their campaign"
+msgstr "waarschuwingen loskoppelen van hun campagne"
+
+msgid ""
+"partial: created tickets can be moved to the trash; follow-ups added to "
+"existing tickets and notifications stay"
+msgstr ""
+"gedeeltelijk: aangemaakte tickets kunnen naar de prullenbak; opvolgingen bij"
+" bestaande tickets en meldingen blijven"
+
+msgid "set the VulnWatch context of an asset"
+msgstr "de VulnWatch-context van een asset instellen"
+
+msgid "yes (previous values)"
+msgstr "ja (vorige waarden)"
+
+msgid "Who can use the AI assistant"
+msgstr "Wie de AI-assistent mag gebruiken"
+
+msgid "Every GLPI account (within its rights)"
+msgstr "Elk GLPI-account (binnen zijn rechten)"
+
+msgid "Only the accounts, groups and profiles listed below"
+msgstr "Alleen de hieronder vermelde accounts, groepen en profielen"
+
+msgid "Allowed accounts"
+msgstr "Toegestane accounts"
+
+msgid "Allowed groups"
+msgstr "Toegestane groepen"
+
+msgid "Allowed profiles"
+msgstr "Toegestane profielen"
+
+msgid ""
+"An account is allowed if it has one of these profiles, whatever the profile "
+"used."
+msgstr ""
+"Een account is toegestaan als het een van deze profielen heeft, ongeacht het"
+" gebruikte profiel."
+
+msgid "Blocked accounts (refused in every mode, even administrators)"
+msgstr "Geblokkeerde accounts (in elke modus geweigerd, ook beheerders)"
+
+msgid ""
+"Blocking revokes the tokens and OAuth accesses of the account at once and "
+"refuses any new one. GLPI access itself is not affected."
+msgstr ""
+"Blokkeren trekt meteen de tokens en OAuth-toegangen van het account in en "
+"weigert elke nieuwe. De toegang tot GLPI zelf wordt niet beïnvloed."
+
+msgid ""
+"A single token can also be revoked in « Active tokens » below, or on the "
+"user form (tab « AI assistant (MCP) »)."
+msgstr ""
+"Eén token kan ook worden ingetrokken onder \"Actieve tokens\" hieronder, of "
+"op de gebruikersfiche (tabblad \"AI-assistent (MCP)\")."
+
+msgid ""
+"Your administrator has not allowed this account to use an AI assistant with "
+"GLPI."
+msgstr ""
+"Uw beheerder heeft dit account niet toegestaan een AI-assistent met GLPI te "
+"gebruiken."
+
+msgid "This account is not allowed to use the AI assistant."
+msgstr "Dit account mag de AI-assistent niet gebruiken."
+
+msgid "Revoke all tokens of this account"
+msgstr "Alle tokens van dit account intrekken"
+
+msgid "Unblock AI assistant access"
+msgstr "Toegang tot de AI-assistent deblokkeren"
+
+msgid "Block AI assistant access (even administrators)"
+msgstr "Toegang tot de AI-assistent blokkeren (ook beheerders)"
+
+msgid "%d token(s) revoked."
+msgstr "%d token(s) ingetrokken."
+
+msgid "AI assistant access blocked, %d token(s) revoked."
+msgstr "Toegang tot de AI-assistent geblokkeerd, %d token(s) ingetrokken."
+
+msgid "AI assistant access unblocked."
+msgstr "Toegang tot de AI-assistent gedeblokkeerd."
+
+msgid "API keys (personal tokens)"
+msgstr "API-sleutels (persoonlijke tokens)"
+
+msgid "Each user can create their own keys in their preferences"
+msgstr "Elke gebruiker kan zijn eigen sleutels aanmaken in zijn voorkeuren"
+
+msgid ""
+"Only administrators create keys, from the user form (tab « AI assistant "
+"(MCP) »)"
+msgstr ""
+"Alleen beheerders maken sleutels aan, via de gebruikersfiche (tabblad \"AI-"
+"assistent (MCP)\")"
+
+msgid ""
+"Existing keys keep working; users can still see and revoke their own keys. "
+"Connection by OAuth (claude.ai, ChatGPT…) is not affected: it is governed by"
+" the list above."
+msgstr ""
+"Bestaande sleutels blijven werken; gebruikers kunnen hun eigen sleutels nog "
+"steeds zien en intrekken. De verbinding via OAuth (claude.ai, ChatGPT…) valt"
+" hier niet onder: die wordt geregeld via de lijst hierboven."
+
+msgid "API keys are created by your GLPI administrator."
+msgstr "API-sleutels worden aangemaakt door uw GLPI-beheerder."
+
+msgid ""
+"Token generated. Copy it now and give it to the user through a secure "
+"channel."
+msgstr ""
+"Token aangemaakt. Kopieer het nu en geef het via een veilig kanaal aan de "
+"gebruiker."
+
+msgid "Create a key for this account"
+msgstr "Een sleutel voor dit account aanmaken"
+
+msgid ""
+"The key is shown once: give it to the user through a secure channel. It acts"
+" with this account's rights, never yours."
+msgstr ""
+"De sleutel wordt maar één keer getoond: geef hem via een veilig kanaal aan "
+"de gebruiker. Hij handelt met de rechten van dit account, nooit met de uwe."
+
+msgid ""
+"API keys are created by your GLPI administrator. You can still connect an "
+"assistant by OAuth (claude.ai, ChatGPT…) with the URL above, and revoke your"
+" keys here."
+msgstr ""
+"API-sleutels worden aangemaakt door uw GLPI-beheerder. U kunt nog steeds een"
+" assistent verbinden via OAuth (claude.ai, ChatGPT…) met de URL hierboven, "
+"en uw sleutels hier intrekken."
+
+msgid "You cannot create a key for this account."
+msgstr "U kunt geen sleutel aanmaken voor dit account."
+
+msgid "General"
+msgstr "Algemeen"
+
+msgid "Access and keys"
+msgstr "Toegang en sleutels"
+
+msgid "Tools and rights"
+msgstr "Tools en rechten"
+
+msgid "AI clients"
+msgstr "AI-clients"
+
+msgid "AI log"
+msgstr "AI-logboek"
+
+msgid "AI actions to approve"
+msgstr "Goed te keuren AI-acties"
+
+msgid "AI actions waiting for your approval"
+msgstr "AI-acties die op uw goedkeuring wachten"
+
+msgid ""
+"Sensitive actions proposed by an AI assistant on your behalf (permanent "
+"deletion, accounts, rights, configuration…) are only carried out after your "
+"decision here, logged in to GLPI with your own account. The assistant can "
+"never approve them itself."
+msgstr ""
+"Gevoelige acties die een AI-assistent namens u voorstelt (definitief "
+"verwijderen, accounts, rechten, configuratie…) worden pas uitgevoerd na uw "
+"beslissing hier, aangemeld bij GLPI met uw eigen account. De assistent kan "
+"ze nooit zelf goedkeuren."
+
+msgid "expires %s"
+msgstr "verloopt op %s"
+
+msgid "Nothing to approve."
+msgstr "Niets goed te keuren."
+
+msgid "Recent decisions"
+msgstr "Recente beslissingen"
+
+msgid "See all AI actions to approve"
+msgstr "Alle goed te keuren AI-acties bekijken"
+
+msgid "read"
+msgstr "gelezen"
+
+msgid "Read"
+msgstr "Raadpleging"
+
+msgid "%1$d–%2$d of %3$d"
+msgstr "%1$d–%2$d van %3$d"
+
+msgid "Search"
+msgstr "Zoeken"
+
+msgid "Text, tool, assistant, user or #"
+msgstr "Tekst, tool, assistent, gebruiker of nr."
+
+msgid "Type"
+msgstr "Soort"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "Changes"
+msgstr "Wijzigingen"
+
+msgid "Reads"
+msgstr "Raadplegingen"
+
+msgid "From"
+msgstr "Van"
+
+msgid "To"
+msgstr "Tot"
+
+msgid "Reset"
+msgstr "Wissen"
+
+msgid "No result."
+msgstr "Geen resultaat."
+
+msgid "Name, client identifier or redirection address"
+msgstr "Naam, client-ID of doorverwijsadres"
+
+msgid "Active"
+msgstr "Actief"
+
+msgid "Also log reads (searches, record views…) in the AI log"
+msgstr ""
+"Ook raadplegingen (zoekopdrachten, bekeken fiches…) vastleggen in het AI-"
+"logboek"
+
+msgid "Keep reads (days, 0 = forever)"
+msgstr "Raadplegingen bewaren (dagen, 0 = altijd)"
+
+msgid "Changes are always kept: they carry the undo."
+msgstr ""
+"Wijzigingen worden altijd bewaard: ze maken het ongedaan maken mogelijk."
+
+msgid "AI assistant activity (changes and reads)"
+msgstr "Activiteit van de AI-assistent (wijzigingen en raadplegingen)"
+
+msgid "Backup of what was deleted"
+msgstr "Back-up van wat is verwijderd"
+
+msgid "Download CSV (%d item(s))"
+msgstr "CSV downloaden (%d object(en))"
+
+msgid "Orders (Order plugin)"
+msgstr "Bestellingen (plug-in Bestelbeheer)"
+
+msgid ""
+"Prepare orders and their lines, request or give their approval, record "
+"deliveries and bills"
+msgstr ""
+"Bestellingen en hun regels voorbereiden, goedkeuring aanvragen of geven, "
+"leveringen en facturen registreren"
+
+msgid "Search orders"
+msgstr "Bestellingen zoeken"
+
+msgid "Order details"
+msgstr "Details van een bestelling"
+
+msgid "Orders to follow up"
+msgstr "Op te volgen bestellingen"
+
+msgid "Order catalog references"
+msgstr "Catalogus van bestelreferenties"
+
+msgid "Prepare an order"
+msgstr "Bestelling voorbereiden"
+
+msgid "Update an order"
+msgstr "Bestelling wijzigen"
+
+msgid "Change the state of an order"
+msgstr "Status van een bestelling wijzigen"
+
+msgid "Record an order delivery"
+msgstr "Levering registreren"
+
+msgid "Record an order bill"
+msgstr "Bestelfactuur registreren"
+
+msgid "yes (deletion of the created order)"
+msgstr "ja (verwijdering van de aangemaakte bestelling)"
+
+msgid "yes (deletion of the added lines)"
+msgstr "ja (verwijdering van de toegevoegde regels)"
+
+msgid "yes (lines recreated)"
+msgstr "ja (regels opnieuw aangemaakt)"
+
+msgid ""
+"partial: previous state restored, but links between the order and generated "
+"items are removed by the cancellation"
+msgstr ""
+"gedeeltelijk: vorige status hersteld, maar de annulering verwijdert de "
+"koppelingen tussen de bestelling en de aangemaakte apparatuur"
+
+msgid "yes (previous state); notifications sent are not recalled"
+msgstr "ja (vorige status); verzonden meldingen worden niet teruggeroepen"
+
+msgid ""
+"partial: delivery cancelled and generated items moved to the trash; "
+"notifications and tickets already sent stay"
+msgstr ""
+"gedeeltelijk: levering geannuleerd en aangemaakte apparatuur naar de "
+"prullenbak; reeds verzonden meldingen en tickets blijven"
+
+msgid "yes (bill deleted, lines detached)"
+msgstr "ja (factuur verwijderd, regels losgekoppeld)"
+
+msgid "create the order (draft)"
+msgstr "bestelling aanmaken (concept)"
+
+msgid "update the order"
+msgstr "bestelling wijzigen"
+
+msgid "add lines to the order"
+msgstr "regels aan de bestelling toevoegen"
+
+msgid "remove lines from the order"
+msgstr "regels uit de bestelling verwijderen"
+
+msgid "record a delivery"
+msgstr "levering registreren"
+
+msgid "record a bill for the order"
+msgstr "factuur voor de bestelling registreren"
+
+msgid "Order « %s »"
+msgstr "Bestelling ‘%s’"
+
+msgid "Update of order « %s »"
+msgstr "Wijziging van bestelling ‘%s’"
+
+msgid "%1$s: order « %2$s »"
+msgstr "%1$s: bestelling ‘%2$s’"
+
+msgid "Delivery of %1$d unit(s) of order « %2$s »"
+msgstr "Levering van %1$d eenhe(i)d(en) van bestelling ‘%2$s’"
+
+msgid "Bill %1$s for order « %2$s »"
+msgstr "Factuur %1$s voor bestelling ‘%2$s’"
+
+msgid "Order approval (financial commitment)"
+msgstr "Goedkeuring van een bestelling (financiële verbintenis)"
+
+msgid "Link existing items to an order"
+msgstr "Bestaande apparatuur aan een bestelling koppelen"
+
+msgid "yes (items detached, previous financial information restored)"
+msgstr "ja (apparatuur losgekoppeld, vorige financiële gegevens hersteld)"
+
+msgid "link existing items to the order"
+msgstr "bestaande apparatuur aan de bestelling koppelen"
+
+msgid "Link %1$d item(s) to order « %2$s »"
+msgstr "%1$d apparaat/apparaten koppelen aan bestelling ‘%2$s’"
+
+msgid "yes (previous warranty restored)"
+msgstr "ja (vorige garantie hersteld)"
+
+msgid "set the warranty of items from the order"
+msgstr "garantie van de apparatuur uit de bestelling invullen"
+
+msgid "Set the warranty of ordered items"
+msgstr "Garantie van bestelde apparatuur invullen"
+
+msgid "Warranty of %1$d item(s) from order « %2$s »"
+msgstr "Garantie van %1$d apparaat/apparaten uit bestelling ‘%2$s’"

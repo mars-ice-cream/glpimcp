@@ -34,11 +34,17 @@ TXT;
 
     public static function list(): array
     {
+        if (class_exists(\GlpiPlugin\Glpimcp\Advanced\Registry::class)) {
+            return \GlpiPlugin\Glpimcp\Advanced\Registry::promptList([Permissions::class, 'toolAllowed']);
+        }
         return [];
     }
 
     public static function get(string $name, mixed $arguments): array
     {
+        if (class_exists(\GlpiPlugin\Glpimcp\Advanced\Registry::class)) {
+            return \GlpiPlugin\Glpimcp\Advanced\Registry::promptGet($name, $arguments, [Permissions::class, 'toolAllowed']);
+        }
         throw new RpcException(-32602, "Unknown prompt: {$name}");
     }
 }

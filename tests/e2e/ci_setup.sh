@@ -33,6 +33,12 @@ mkdir -p "$GLPI/plugins/glpimcp/src/Console"
 cp "$PLUGIN_DIR/tests/e2e/FixturesCommand.php" "$GLPI/plugins/glpimcp/src/Console/FixturesCommand.php"
 
 echo "== Base jetable $DB_NAME"
+# db:install --force ne recrée que les tables de GLPI : celles des plugins d'une exécution précédente sont retirées aussi
+if command -v mysql > /dev/null; then
+  MYSQL=(mysql -h"$DB_HOST" -P"$DB_PORT" -u"$DB_USER" ${DB_PASSWORD:+-p"$DB_PASSWORD"})
+  "${MYSQL[@]}" -N -B -e "SELECT CONCAT('DROP TABLE IF EXISTS \`', table_name, '\`;') FROM information_schema.tables
+    WHERE table_schema='$DB_NAME' AND table_name LIKE 'glpi\\_plugin\\_%'" 2>/dev/null | "${MYSQL[@]}" "$DB_NAME" 2>/dev/null || true
+fi
 "${CONSOLE[@]}" db:install -H "$DB_HOST" -P "$DB_PORT" -d "$DB_NAME" -u "$DB_USER" -p "$DB_PASSWORD" \
   --no-telemetry --force --reconfigure -L en_GB > "$WORK/db_install.log" 2>&1 || { tail -30 "$WORK/db_install.log"; exit 1; }
 "${CONSOLE[@]}" config:set url_base "http://127.0.0.1:$PORT" > /dev/null
@@ -84,6 +90,41 @@ if [ -n "${VULNWATCH_DIR:-}" ]; then
   (cd "$GLPI" && php plugins/vulnwatch/tests/integration.php "$GLPI" "http://127.0.0.1:$PORT" > "$WORK/vw-seed.log" 2>&1) \
     || { echo "(jeu de données VulnWatch incomplet, voir $WORK/vw-seed.log)"; tail -5 "$WORK/vw-seed.log"; }
   "${CONSOLE[@]}" cache:clear > /dev/null
+fi
+
+# Plugin Gestion des commandes (facultatif) : ORDER_DIR=/chemin/vers/order (avec son dossier vendor : composer install --no-dev).
+# Circuit de validation et génération du matériel activés ; Admin : tous les droits ; Technicien : créer, modifier,
+# réceptionner, sans le droit de valider. Un fournisseur, un budget et deux références avec leur prix.
+if [ -n "${ORDER_DIR:-}" ]; then
+  echo "== Gestion des commandes : installation et jeu de données"
+  rm -rf "$GLPI/plugins/order"
+  mkdir -p "$GLPI/plugins/order"
+  tar -C "$ORDER_DIR" --exclude=.git -cf - . | tar -C "$GLPI/plugins/order" -xf -
+  if { "${CONSOLE[@]}" plugin:install order --username=glpi && "${CONSOLE[@]}" plugin:activate order; } > "$WORK/order-install.log" 2>&1; then
+    mysql --default-character-set=utf8mb4 -h"$DB_HOST" -P"$DB_PORT" -u"$DB_USER" ${DB_PASSWORD:+-p"$DB_PASSWORD"} "$DB_NAME" <<'SQL'
+UPDATE glpi_profilerights SET rights=16255 WHERE profiles_id=3 AND name='plugin_order_order';
+UPDATE glpi_profilerights SET rights=127 WHERE profiles_id=3 AND name IN ('plugin_order_bill','plugin_order_reference');
+UPDATE glpi_profilerights SET rights=8199 WHERE profiles_id=6 AND name='plugin_order_order';
+UPDATE glpi_profilerights SET rights=1 WHERE profiles_id=6 AND name IN ('plugin_order_bill','plugin_order_reference');
+UPDATE glpi_plugin_order_configs SET use_validation=1, generate_assets=1;
+INSERT INTO glpi_suppliers (name, entities_id, is_recursive, date_creation, date_mod) VALUES ('E2E Fournisseur commandes', 0, 1, NOW(), NOW());
+SET @s = LAST_INSERT_ID();
+INSERT INTO glpi_budgets (name, entities_id, is_recursive, value, begin_date, end_date, date_creation, date_mod)
+  VALUES ('E2E Budget informatique', 0, 1, 10000, CONCAT(YEAR(NOW()), '-01-01'), CONCAT(YEAR(NOW()), '-12-31'), NOW(), NOW());
+INSERT INTO glpi_plugin_order_references (entities_id, is_recursive, name, manufacturers_reference, itemtype, is_active, date_mod)
+  VALUES (0, 1, 'E2E PC portable', 'PRO14', 'Computer', 1, NOW());
+SET @r1 = LAST_INSERT_ID();
+INSERT INTO glpi_plugin_order_references (entities_id, is_recursive, name, manufacturers_reference, itemtype, is_active, date_mod)
+  VALUES (0, 1, 'E2E Écran 24 pouces', 'E24', 'Monitor', 1, NOW());
+SET @r2 = LAST_INSERT_ID();
+INSERT INTO glpi_plugin_order_references_suppliers (entities_id, is_recursive, plugin_order_references_id, suppliers_id, price_taxfree, reference_code)
+  VALUES (0, 1, @r1, @s, 899.00, 'F-PRO14'), (0, 1, @r2, @s, 149.90, 'F-E24');
+SQL
+    "${CONSOLE[@]}" cache:clear > /dev/null
+  else
+    echo "(Gestion des commandes ne s'installe pas sur GLPI $GLPI_VERSION : ses tests seront ignorés)"; grep -m1 -i "error" "$WORK/order-install.log" || true
+    rm -rf "$GLPI/plugins/order"
+  fi
 fi
 
 cat >> "$WORK/e2e.env" <<EOF

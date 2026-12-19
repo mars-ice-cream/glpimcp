@@ -188,5 +188,25 @@ check('profil imposé changé', CP::grantViolation(['forced_profiles_id' => 2] +
 check('durée raccourcie', CP::grantViolation(['token_days' => 7] + $managed, ['date_creation' => date('Y-m-d H:i:s', time() - 10 * 86400)] + $implicit) !== null, true);
 check('client désactivé', CP::grantViolation(['is_active' => 0] + $managed, $implicit) !== null, true);
 
+echo "Sauvegarde CSV des suppressions\n";
+$csv = \GlpiPlugin\Glpimcp\Backup::csv([
+    ['type' => 'Lieu', 'itemtype' => 'Location', 'id' => 7, 'nom' => 'Siège ; Lyon', 'action' => 'corbeille', 'champs' => ['id' => 7, 'comment' => '=SOMME(A1)', 'code' => '-5', 'note' => '@cmd']],
+    ['type' => 'Lieu', 'itemtype' => 'Location', 'id' => 8, 'nom' => 'Atelier', 'action' => 'corbeille', 'champs' => ['id' => 8, 'building' => 'B']],
+]);
+$lines = explode("\n", trim(substr($csv, 3)));
+check('BOM UTF-8', substr($csv, 0, 3), "\xEF\xBB\xBF");
+check('en-tête : colonnes fixes puis union des champs, sans id', $lines[0], 'Type;Itemtype;ID;Nom;Action;comment;code;note;building');
+check('formule neutralisée, nombre négatif gardé', str_contains($lines[1], "'=SOMME(A1)") && str_contains($lines[1], ';-5;') && str_contains($lines[1], "'@cmd"), true);
+check('point-virgule entre guillemets', str_contains($lines[1], '"Siège ; Lyon"'), true);
+check('champ absent : cellule vide', $lines[2], 'Lieu;Location;8;Atelier;corbeille;;;;B');
+
+echo "Gestion des commandes\n";
+check('type du plugin reconnu, casse différente', \GlpiPlugin\Glpimcp\Integrations\OrderPlugin::isOrderType('pluginorderorder_item'), true);
+check('type GLPI non concerné', \GlpiPlugin\Glpimcp\Integrations\OrderPlugin::isOrderType('Computer'), false);
+check('valider une commande : approbation humaine', \GlpiPlugin\Glpimcp\Integrations\OrderPlugin::needsApproval(['op' => 'order', 'action' => 'transition', 'transition' => 'valider']), true);
+check('demander la validation : pas d\'approbation', \GlpiPlugin\Glpimcp\Integrations\OrderPlugin::needsApproval(['op' => 'order', 'action' => 'transition', 'transition' => 'demander_validation']), false);
+check('opération de commande rattachée à son type d\'action', Permissions::categoriesOf(['op' => 'order', 'action' => 'create']), ['orders']);
+check('outils de commande rattachés', Permissions::TOOL_CATEGORIES['glpi_order_receive'] ?? null, 'orders');
+
 echo "\n$pass réussi(s), $fail échec(s)\n";
 exit($fail ? 1 : 0);

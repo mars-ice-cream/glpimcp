@@ -28,21 +28,37 @@ final class Access
 {
     public const MODE_ALL = 'all';
     public const MODE_LIST = 'allowlist';
+    /** Clés API (jetons personnels) : chacun crée les siennes, ou seuls les administrateurs les créent */
+    public const KEYS_SELF = 'self';
+    public const KEYS_ADMIN = 'admin';
 
     /** @var array<int, ?string> */
     private static array $cache = [];
 
-    /** @return array{mode: string, users: int[], groups: int[], profiles: int[], blocked: int[]} */
+    /** @return array{mode: string, users: int[], groups: int[], profiles: int[], blocked: int[], keys: string} */
     public static function settings(): array
     {
-        $cfg = Config::getConfigurationValues('plugin:glpimcp', ['access_mode', 'access_users', 'access_groups', 'access_profiles', 'blocked_users']);
+        $cfg = Config::getConfigurationValues('plugin:glpimcp', ['access_mode', 'access_users', 'access_groups', 'access_profiles', 'blocked_users', 'token_creation']);
         return [
             'mode'     => ($cfg['access_mode'] ?? '') === self::MODE_LIST ? self::MODE_LIST : self::MODE_ALL,
             'users'    => self::ids($cfg['access_users'] ?? '[]'),
             'groups'   => self::ids($cfg['access_groups'] ?? '[]'),
             'profiles' => self::ids($cfg['access_profiles'] ?? '[]'),
             'blocked'  => self::ids($cfg['blocked_users'] ?? '[]'),
+            'keys'     => ($cfg['token_creation'] ?? '') === self::KEYS_ADMIN ? self::KEYS_ADMIN : self::KEYS_SELF,
         ];
+    }
+
+    /** Un administrateur (droit de modifier la configuration) peut toujours créer des clés, pour lui ou pour un autre compte */
+    public static function isKeyAdmin(): bool
+    {
+        return Session::haveRight('config', UPDATE);
+    }
+
+    /** Le compte connecté peut-il créer ses propres clés depuis ses préférences ? */
+    public static function canCreateOwnKeys(): bool
+    {
+        return self::settings()['keys'] === self::KEYS_SELF || self::isKeyAdmin();
     }
 
     /** @return int[] */
@@ -138,6 +154,7 @@ final class Access
             'access_groups'   => json_encode(self::ids($new['groups'] ?? [])),
             'access_profiles' => json_encode(self::ids($new['profiles'] ?? [])),
             'blocked_users'   => json_encode(self::ids($new['blocked'] ?? [])),
+            'token_creation'  => ($new['keys'] ?? '') === self::KEYS_ADMIN ? self::KEYS_ADMIN : self::KEYS_SELF,
         ];
         Config::setConfigurationValues('plugin:glpimcp', $clean);
         self::reset();

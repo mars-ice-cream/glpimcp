@@ -125,10 +125,19 @@ function plugin_glpimcp_install(): bool
         'irreversible'   => 'text AFTER `state`',
         'rollback_of'    => "int {$sign} NOT NULL DEFAULT '0' AFTER `irreversible`",
         'rolled_back_by' => "int {$sign} NOT NULL DEFAULT '0' AFTER `rollback_of`",
+        // 1.9.0 : les consultations (outils en lecture) sont aussi journalisées
+        'kind'           => "varchar(20) NOT NULL DEFAULT 'modification' AFTER `status`",
+        // 1.9.1 : copie de ce qui est supprimé (téléchargeable en CSV)
+        'backup'         => 'longtext AFTER `irreversible`',
     ];
     foreach ($new_columns as $col => $def) {
         if (!$DB->fieldExists('glpi_plugin_glpimcp_logs', $col)) {
             $DB->doQuery("ALTER TABLE `glpi_plugin_glpimcp_logs` ADD `{$col}` {$def}");
+        }
+    }
+    foreach (['kind', 'tool', 'tokens_id'] as $idx) {
+        if (!isIndex('glpi_plugin_glpimcp_logs', $idx)) {
+            $DB->doQuery("ALTER TABLE `glpi_plugin_glpimcp_logs` ADD KEY `{$idx}` (`{$idx}`)");
         }
     }
 
@@ -260,6 +269,9 @@ function plugin_glpimcp_install(): bool
         'access_groups'          => $keep('access_groups', '[]'),
         'access_profiles'        => $keep('access_profiles', '[]'),
         'blocked_users'          => $keep('blocked_users', '[]'),
+        'token_creation'         => $keep('token_creation', 'self'),
+        'log_reads'              => $keep('log_reads', '1'),
+        'log_reads_days'         => $keep('log_reads_days', '90'),
     ]);
 
     Config::setConfigurationValues('plugin:glpimcp', [

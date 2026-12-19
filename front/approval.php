@@ -49,13 +49,66 @@ if ($row !== null && isset($_POST['decision'])) {
     Html::redirect($self . '?uuid=' . rawurlencode($uuid));
 }
 
-Html::header(__('AI assistant: approval', 'glpimcp'), '', 'admin', 'config');
+$helpdesk = Session::getCurrentInterface() === 'helpdesk';
+$helpdesk
+    ? Html::helpHeader(__('AI actions to approve', 'glpimcp'))
+    : Html::header(__('AI actions to approve', 'glpimcp'), '', 'tools', \GlpiPlugin\Glpimcp\ApprovalMenu::class);
+$footer = static fn() => $helpdesk ? Html::helpFooter() : Html::footer();
 echo '<div class="container-lg py-3">';
+
+// Sans proposition précise : la liste des actions de CE compte (en attente de décision, puis récentes)
+if ($uuid === '') {
+    global $DB;
+    $now = date('Y-m-d H:i:s');
+    $waiting = $DB->request(['FROM' => 'glpi_plugin_glpimcp_pendingactions', 'WHERE' => [
+        'users_id' => $me, 'status' => 'pending', 'requires_approval' => 1, 'approved_by' => 0, 'date_expiration' => ['>', $now],
+    ], 'ORDER' => 'id DESC']);
+    $recent = $DB->request(['FROM' => 'glpi_plugin_glpimcp_pendingactions', 'WHERE' => [
+        'users_id' => $me, 'requires_approval' => 1,
+        'OR' => [['NOT' => ['status' => 'pending']], ['approved_by' => ['>', 0]], ['date_expiration' => ['<=', $now]]],
+    ], 'ORDER' => 'id DESC', 'LIMIT' => 20]);
+    echo '<div class="card mb-3 border-warning"><div class="card-header"><h3 class="card-title"><i class="ti ti-shield-check me-2"></i>'
+        . __('AI actions waiting for your approval', 'glpimcp') . '</h3></div>';
+    echo '<div class="card-body pb-0"><p class="text-muted">' . __('Sensitive actions proposed by an AI assistant on your behalf (permanent deletion, accounts, rights, configuration…) are only carried out after your decision here, logged in to GLPI with your own account. The assistant can never approve them itself.', 'glpimcp') . '</p></div>';
+    echo '<div class="list-group list-group-flush">';
+    foreach ($waiting as $p) {
+        echo '<a class="list-group-item list-group-item-action" href="' . htmlescape($self . '?uuid=' . rawurlencode($p['uuid'])) . '">'
+            . '<strong>' . htmlescape((string) $p['summary']) . '</strong> <small class="text-muted">— ' . Html::convDateTime($p['date_creation'])
+            . ' · ' . sprintf(__('expires %s', 'glpimcp'), Html::convDateTime($p['date_expiration'])) . '</small></a>';
+    }
+    if (count($waiting) === 0) {
+        echo '<div class="list-group-item text-muted">' . __('Nothing to approve.', 'glpimcp') . '</div>';
+    }
+    echo '</div></div>';
+    if (count($recent) > 0) {
+        echo '<div class="card"><div class="card-header"><h3 class="card-title"><i class="ti ti-history me-2"></i>' . __('Recent decisions', 'glpimcp') . '</h3></div><div class="list-group list-group-flush">';
+        foreach ($recent as $p) {
+            $label = match (true) {
+                $p['status'] === 'refused' => __('Refused', 'glpimcp'),
+                $p['status'] === 'executed' => __('Executed', 'glpimcp'),
+                (int) $p['approved_by'] > 0 && $p['status'] === 'pending' => __('Approved, waiting for the assistant to execute it', 'glpimcp'),
+                $p['status'] === 'pending' => __('expired', 'glpimcp'),
+                $p['status'] === 'failed' => __('Failed (nothing was applied)', 'glpimcp'),
+                $p['status'] === 'stale' => __('Obsolete: data changed since the preview', 'glpimcp'),
+                $p['status'] === 'cancelled' => __('Cancelled', 'glpimcp'),
+                default => __('Being executed', 'glpimcp'),
+            };
+            echo '<a class="list-group-item list-group-item-action" href="' . htmlescape($self . '?uuid=' . rawurlencode($p['uuid'])) . '">'
+                . htmlescape((string) $p['summary']) . ' <span class="badge bg-secondary-lt ms-1">' . htmlescape($label) . '</span>'
+                . ' <small class="text-muted">— ' . Html::convDateTime($p['date_creation']) . '</small></a>';
+        }
+        echo '</div></div>';
+    }
+    echo '</div>';
+    $footer();
+    return;
+}
 
 if ($row === null) {
     echo '<div class="alert alert-warning">' . __('This proposal does not exist, has expired, or does not concern your account.', 'glpimcp') . '</div>';
+    echo '<a href="' . htmlescape($self) . '">' . __('See all AI actions to approve', 'glpimcp') . '</a>';
     echo '</div>';
-    Html::footer();
+    $footer();
     return;
 }
 
@@ -161,4 +214,4 @@ if ($row['status'] === 'pending' && !$expired && (int) $row['approved_by'] === 0
     echo '</form>';
 }
 echo '</div></div></div>';
-Html::footer();
+$footer();

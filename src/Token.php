@@ -135,11 +135,56 @@ class Token extends CommonDBTM
             self::showForUser((int) Session::getLoginUserID(), true);
         } elseif ($item instanceof User) {
             $is_self = (int) $item->getID() === (int) Session::getLoginUserID();
-            if ($is_self || $item->can($item->getID(), UPDATE)) {
+            if ($is_self || \GlpiPlugin\Glpimcp\Compat::canUpdateUser((int) $item->getID())) {
                 self::showForUser((int) $item->getID(), $is_self);
             }
         }
         return true;
+    }
+
+    /** Formulaire de création d'une clé pour $users_id ($for > 0 : créée par un administrateur pour ce compte) */
+    private static function showCreateForm(int $users_id, int $for, string $action): void
+    {
+        global $DB;
+
+        echo '<form method="post" action="' . htmlescape($action) . '" class="row g-2 align-items-end mt-2">';
+        echo '<div class="col-auto"><label class="form-label">' . __('Name') . '</label>';
+        echo '<input type="text" name="name" class="form-control" placeholder="Claude, Copilot…" maxlength="100"></div>';
+
+        echo '<div class="col-auto"><label class="form-label">' . __('Profile used by the assistant', 'glpimcp') . '</label>';
+        $user = new User();
+        $default_pid = $user->getFromDB($users_id) ? (int) $user->fields['profiles_id'] : 0;
+        echo '<select name="profiles_id" class="form-select">';
+        foreach (Profile_User::getUserProfiles($users_id) as $pid) {
+            echo '<option value="' . (int) $pid . '"' . ((int) $pid === $default_pid ? ' selected' : '') . '>' . htmlescape(\Dropdown::getDropdownName('glpi_profiles', $pid)) . '</option>';
+        }
+        echo '</select><small class="text-muted">' . __('Fixed limit: the assistant can never use another profile with this token.', 'glpimcp') . '</small></div>';
+
+        echo '<div class="col-auto"><label class="form-label">' . __('Entity', 'glpimcp') . '</label>';
+        echo '<select name="entities_id" class="form-select"><option value="">' . __('All entities of the profile', 'glpimcp') . '</option>';
+        $seen = [];
+        foreach ($DB->request(['SELECT' => ['entities_id'], 'DISTINCT' => true, 'FROM' => 'glpi_profiles_users', 'WHERE' => ['users_id' => $users_id]]) as $pu) {
+            $eid = (int) $pu['entities_id'];
+            if (!isset($seen[$eid])) {
+                $seen[$eid] = true;
+                echo '<option value="' . $eid . '">' . htmlescape(\Dropdown::getDropdownName('glpi_entities', $eid)) . '</option>';
+            }
+        }
+        echo '</select><div class="form-check mt-1"><input class="form-check-input" type="checkbox" name="is_recursive" value="1" id="glpimcp_rec" checked>'
+            . '<label class="form-check-label" for="glpimcp_rec">' . __('Include sub-entities', 'glpimcp') . '</label></div></div>';
+
+        echo '<div class="col-auto"><label class="form-label">' . __('Validity', 'glpimcp') . '</label>';
+        echo '<select name="days" class="form-select">';
+        foreach ([30 => '30 j', 90 => '90 j', 365 => '1 an', 0 => __('Never expires', 'glpimcp')] as $d => $label) {
+            echo '<option value="' . $d . '"' . ($d === 90 ? ' selected' : '') . '>' . htmlescape($label) . '</option>';
+        }
+        echo '</select></div>';
+        echo \GlpiPlugin\Glpimcp\Compat::csrfField();
+        if ($for > 0) {
+            echo Html::hidden('for_users_id', ['value' => $for]);
+        }
+        echo '<div class="col-auto"><button type="submit" name="generate" class="btn btn-primary"><i class="ti ti-key me-1"></i>' . __('Generate a token', 'glpimcp') . '</button></div>';
+        echo '</form>';
     }
 
     public static function showForUser(int $users_id, bool $can_create): void
@@ -205,42 +250,15 @@ class Token extends CommonDBTM
                 ? htmlescape(__('Your administrator has not allowed this account to use an AI assistant with GLPI.', 'glpimcp'))
                 : htmlescape(__('This account is not allowed to use the AI assistant.', 'glpimcp')) . ' <small class="text-muted">(' . htmlescape($denied) . ')</small>') . '</div>';
         }
-        if ($can_create && $denied === null) {
-            echo '<form method="post" action="' . htmlescape($action) . '" class="row g-2 align-items-end mt-2">';
-            echo '<div class="col-auto"><label class="form-label">' . __('Name') . '</label>';
-            echo '<input type="text" name="name" class="form-control" placeholder="Claude, Copilot…" maxlength="100"></div>';
-
-            echo '<div class="col-auto"><label class="form-label">' . __('Profile used by the assistant', 'glpimcp') . '</label>';
-            $user = new User();
-            $default_pid = $user->getFromDB($users_id) ? (int) $user->fields['profiles_id'] : 0;
-            echo '<select name="profiles_id" class="form-select">';
-            foreach (Profile_User::getUserProfiles($users_id) as $pid) {
-                echo '<option value="' . (int) $pid . '"' . ((int) $pid === $default_pid ? ' selected' : '') . '>' . htmlescape(\Dropdown::getDropdownName('glpi_profiles', $pid)) . '</option>';
+        $admin = !$can_create && \GlpiPlugin\Glpimcp\Mcp\Access::isKeyAdmin() && \GlpiPlugin\Glpimcp\Compat::canUpdateUser($users_id);
+        if ($denied === null && (($can_create && \GlpiPlugin\Glpimcp\Mcp\Access::canCreateOwnKeys()) || (!$can_create && $admin))) {
+            if (!$can_create) {
+                echo '<h4 class="mt-3"><i class="ti ti-key me-1"></i>' . __('Create a key for this account', 'glpimcp') . '</h4>';
+                echo '<p class="text-muted mb-1"><small>' . __('The key is shown once: give it to the user through a secure channel. It acts with this account\'s rights, never yours.', 'glpimcp') . '</small></p>';
             }
-            echo '</select><small class="text-muted">' . __('Fixed limit: the assistant can never use another profile with this token.', 'glpimcp') . '</small></div>';
-
-            echo '<div class="col-auto"><label class="form-label">' . __('Entity', 'glpimcp') . '</label>';
-            echo '<select name="entities_id" class="form-select"><option value="">' . __('All entities of the profile', 'glpimcp') . '</option>';
-            $seen = [];
-            foreach ($DB->request(['SELECT' => ['entities_id'], 'DISTINCT' => true, 'FROM' => 'glpi_profiles_users', 'WHERE' => ['users_id' => $users_id]]) as $pu) {
-                $eid = (int) $pu['entities_id'];
-                if (!isset($seen[$eid])) {
-                    $seen[$eid] = true;
-                    echo '<option value="' . $eid . '">' . htmlescape(\Dropdown::getDropdownName('glpi_entities', $eid)) . '</option>';
-                }
-            }
-            echo '</select><div class="form-check mt-1"><input class="form-check-input" type="checkbox" name="is_recursive" value="1" id="glpimcp_rec" checked>'
-                . '<label class="form-check-label" for="glpimcp_rec">' . __('Include sub-entities', 'glpimcp') . '</label></div></div>';
-
-            echo '<div class="col-auto"><label class="form-label">' . __('Validity', 'glpimcp') . '</label>';
-            echo '<select name="days" class="form-select">';
-            foreach ([30 => '30 j', 90 => '90 j', 365 => '1 an', 0 => __('Never expires', 'glpimcp')] as $d => $label) {
-                echo '<option value="' . $d . '"' . ($d === 90 ? ' selected' : '') . '>' . htmlescape($label) . '</option>';
-            }
-            echo '</select></div>';
-            echo \GlpiPlugin\Glpimcp\Compat::csrfField();
-            echo '<div class="col-auto"><button type="submit" name="generate" class="btn btn-primary"><i class="ti ti-key me-1"></i>' . __('Generate a token', 'glpimcp') . '</button></div>';
-            echo '</form>';
+            self::showCreateForm($users_id, $can_create ? 0 : $users_id, $action);
+        } elseif ($can_create && $denied === null) {
+            echo '<div class="alert alert-info mt-2"><i class="ti ti-info-circle me-1"></i>' . htmlescape(__('API keys are created by your GLPI administrator. You can still connect an assistant by OAuth (claude.ai, ChatGPT…) with the URL above, and revoke your keys here.', 'glpimcp')) . '</div>';
         }
         if (!$can_create && Session::haveRight('config', UPDATE)) {
             // Administrateur sur la fiche d'un compte : bloquer, débloquer, tout révoquer
@@ -269,7 +287,7 @@ class Token extends CommonDBTM
         }
 
         echo '<div class="card mt-3"><div class="card-header"><h3 class="card-title"><i class="ti ti-history me-2"></i>' . __('AI actions made with this account', 'glpimcp') . '</h3></div><div class="card-body p-0">';
-        LogView::renderTable(['users_id' => $users_id], 20, false);
+        LogView::renderTable(['users_id' => $users_id, 'kind' => \GlpiPlugin\Glpimcp\Mcp\AuditLog::KIND_CHANGE], 20, false);
         echo '</div></div>';
     }
 }

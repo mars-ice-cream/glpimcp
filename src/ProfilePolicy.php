@@ -94,6 +94,7 @@ class ProfilePolicy extends CommonDBTM
             $group = match (true) {
                 in_array($t->name(), Permissions::ALWAYS_ON, true) => __('Always available', 'glpimcp'),
                 $cat !== null => Permissions::label($cat),
+                str_starts_with($class, 'GlpiPlugin\\Glpimcp\\Advanced\\') => __('Advanced tools', 'glpimcp'),
                 $t->isWrite() => __('Generic changes (subject to the action types)', 'glpimcp'),
                 default => __('Reading and discovery', 'glpimcp'),
             };

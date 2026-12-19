@@ -232,6 +232,11 @@ final class Operations
                             'objet' => VulnWatch::assetLabel((string) $op['itemtype'], (int) $op['items_id']), 'changements' => $changes ?: ['(aucun changement)' => ['avant' => null, 'après' => null]]];
                         break;
 
+                    case \GlpiPlugin\Glpimcp\Integrations\OrderPlugin::OP:
+                        $preview[] = ['n' => $n] + \GlpiPlugin\Glpimcp\Integrations\OrderPlugin::preview($op);
+                        $sensitive = $sensitive || \GlpiPlugin\Glpimcp\Integrations\OrderPlugin::isSensitive($op);
+                        break;
+
                     case 'form_submit':
                         $form = self::loadAnswerableForm((int) $op['forms_id']);
                         $answers = $op['answers'] ?? [];
@@ -276,7 +281,7 @@ final class Operations
         $refs    = [];
         $results = [];
         // Journal d'annulation : opérations inverses + état après exécution (détection de conflits)
-        $journal = ['undo' => [], 'irréversible' => [], 'état' => []];
+        $journal = ['undo' => [], 'irréversible' => [], 'état' => [], 'sauvegarde' => []];
 
         $DB->beginTransaction();
         try {
@@ -348,6 +353,12 @@ final class Operations
                         $item  = Items::load($op['itemtype'], (int) $op['id'], $purge ? PURGE : DELETE);
                         self::guardTarget($item);
                         $name  = self::display($item);
+                        // Copie de l'objet tel qu'il est juste avant la suppression (sauvegarde CSV)
+                        $journal['sauvegarde'][] = [
+                            'type' => Items::typeLabel($item), 'itemtype' => $item::class, 'id' => (int) $item->getID(), 'nom' => $name,
+                            'action' => $item instanceof \CommonDBRelation ? 'lien retiré' : ($purge ? 'supprimé définitivement' : 'mis à la corbeille'),
+                            'champs' => Items::backupFields($item),
+                        ];
                         $ok    = $item->delete(['id' => $item->getID()], $purge);
                         $messages = Items::flushMessages();
                         if (!$ok) {
@@ -466,6 +477,20 @@ final class Operations
                             (int) ($op['criticality'] ?? VulnWatch::context((string) $op['itemtype'], (int) $op['items_id'])['criticality']),
                             (int) ($op['exposure'] ?? VulnWatch::context((string) $op['itemtype'], (int) $op['items_id'])['exposure']));
                         $journal['undo'][] = $c['undo'];
+                        $results[] = ['n' => $n] + $c['résultat'];
+                        break;
+
+                    case \GlpiPlugin\Glpimcp\Integrations\OrderPlugin::OP:
+                        $c = \GlpiPlugin\Glpimcp\Integrations\OrderPlugin::execute($op);
+                        if (!empty($op['ref']) && isset($c['ref'])) {
+                            $refs[$op['ref']] = $c['ref'];
+                        }
+                        array_push($journal['undo'], ...$c['undo']);
+                        array_push($journal['irréversible'], ...$c['irréversible']);
+                        array_push($journal['sauvegarde'], ...$c['sauvegarde']);
+                        foreach ($c['état'] as $obj) {
+                            self::recordState($journal, $obj);
+                        }
                         $results[] = ['n' => $n] + $c['résultat'];
                         break;
 
@@ -611,6 +636,7 @@ final class Operations
             $kind === 'software_merge' => __('yes (separation of the merged software)', 'glpimcp'),
             $kind === 'vulnwatch_campaign' => __('partial: created tickets can be moved to the trash; follow-ups added to existing tickets and notifications stay', 'glpimcp'),
             $kind === 'vulnwatch_context' => __('yes (previous values)', 'glpimcp'),
+            $kind === \GlpiPlugin\Glpimcp\Integrations\OrderPlugin::OP => \GlpiPlugin\Glpimcp\Integrations\OrderPlugin::undoability($op),
             default                 => __('yes', 'glpimcp'),
         };
     }

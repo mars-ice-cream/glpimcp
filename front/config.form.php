@@ -26,6 +26,8 @@ if (isset($_POST['update'])) {
         'confirm_mode'        => $mode,
         'pending_ttl_minutes' => max(1, min(1440, (int) ($_POST['pending_ttl_minutes'] ?? 30))),
         'max_search_results'  => max(1, min(200, (int) ($_POST['max_search_results'] ?? 50))),
+        'log_reads'           => (int) !empty($_POST['log_reads']),
+        'log_reads_days'      => max(0, min(3650, (int) ($_POST['log_reads_days'] ?? 90))),
         'oauth_enabled'       => (int) !empty($_POST['oauth_enabled']),
         'oauth_dcr_enabled'   => (int) !empty($_POST['oauth_dcr_enabled']),
         'oauth_access_ttl'    => max(300, min(86400, (int) ($_POST['oauth_access_ttl'] ?? 3600))),
@@ -83,6 +85,7 @@ if (isset($_POST['update_access'])) {
         'groups'   => (array) ($_POST['access_groups'] ?? []),
         'profiles' => (array) ($_POST['access_profiles'] ?? []),
         'blocked'  => (array) ($_POST['blocked_users'] ?? []),
+        'keys'     => $_POST['token_creation'] ?? 'self',
     ]);
     Session::addMessageAfterRedirect(__('Configuration updated', 'glpimcp')
         . ($r['revoked'] > 0 ? ' — ' . sprintf(__('%d token(s) revoked.', 'glpimcp'), $r['revoked']) : ''));
@@ -191,6 +194,23 @@ $endpoint = rtrim($CFG_GLPI['url_base'] ?? '', '/') . '/plugins/glpimcp/mcp';
 
 echo '<div class="container-fluid">';
 
+$tabs = [
+    'general' => ['ti ti-settings', __('General', 'glpimcp')],
+    'access'  => ['ti ti-key', __('Access and keys', 'glpimcp')],
+    'tools'   => ['ti ti-shield-lock', __('Tools and rights', 'glpimcp')],
+    'clients' => ['ti ti-plug-connected', __('AI clients', 'glpimcp')],
+    'journal' => ['ti ti-history', __('AI log', 'glpimcp')],
+];
+$tab = isset($tabs[$_GET['tab'] ?? '']) ? $_GET['tab'] : 'general';
+$nb_suspended = countElementsInTable('glpi_plugin_glpimcp_tokens', ['is_active' => 0, 'NOT' => ['date_suspended' => null]]);
+echo '<ul class="nav nav-tabs mb-3">';
+foreach ($tabs as $k => [$icon, $label]) {
+    $badge = $k === 'access' && $nb_suspended > 0 ? ' <span class="badge bg-danger text-white ms-1" title="' . htmlescape(__('Tokens suspended by abuse protection', 'glpimcp')) . '">' . $nb_suspended . '</span>' : '';
+    echo '<li class="nav-item"><a class="nav-link' . ($k === $tab ? ' active' : '') . '" href="?tab=' . $k . '"><i class="' . $icon . ' me-1"></i>' . htmlescape($label) . $badge . '</a></li>';
+}
+echo '</ul>';
+
+if ($tab === 'general') {
 // --- Réglages ---------------------------------------------------------------
 echo '<div class="card mb-3"><div class="card-header"><h3 class="card-title"><i class="ti ti-robot me-2"></i>GLPI MCP — ' . __('Settings') . '</h3></div><div class="card-body">';
 echo '<p>' . __('MCP server URL', 'glpimcp') . ' : <code>' . htmlescape($endpoint) . '</code></p>';
@@ -211,6 +231,11 @@ echo '<div class="col-md-3"><label class="form-label">' . __('Preview validity (
 echo '<input type="number" min="1" max="1440" name="pending_ttl_minutes" class="form-control" value="' . (int) ($cfg['pending_ttl_minutes'] ?? 30) . '"></div>';
 echo '<div class="col-md-3"><label class="form-label">' . __('Max results per search', 'glpimcp') . '</label>';
 echo '<input type="number" min="1" max="200" name="max_search_results" class="form-control" value="' . (int) ($cfg['max_search_results'] ?? 50) . '"></div>';
+echo '<div class="col-md-4"><div class="form-check form-switch mt-4"><input class="form-check-input" type="checkbox" name="log_reads" value="1" id="log_reads"'
+    . (($cfg['log_reads'] ?? '1') !== '0' ? ' checked' : '') . '><label class="form-check-label" for="log_reads">' . __('Also log reads (searches, record views…) in the AI log', 'glpimcp') . '</label></div></div>';
+echo '<div class="col-md-3"><label class="form-label">' . __('Keep reads (days, 0 = forever)', 'glpimcp') . '</label>';
+echo '<input type="number" min="0" max="3650" name="log_reads_days" class="form-control" value="' . (int) ($cfg['log_reads_days'] ?? 90) . '">';
+echo '<small class="text-muted">' . __('Changes are always kept: they carry the undo.', 'glpimcp') . '</small></div>';
 echo '</div>';
 
 $check = fn($name, $label, $default = 1) => '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="' . $name . '" value="1" id="' . $name . '"'
@@ -246,22 +271,9 @@ echo '<button type="submit" name="update" class="btn btn-primary mt-3">' . _sx('
 echo '</form>';
 echo '<p class="text-muted mt-3 mb-0">' . sprintf(__('%d tools exposed. Each user generates their own token in My settings > AI assistant (MCP); the assistant then acts with exactly that user\'s rights.', 'glpimcp'), count(Server::toolClasses())) . '</p>';
 echo '</div></div>';
-
-// --- Types d'actions autorisés ------------------------------------------------
-echo '<div class="card mb-3"><div class="card-header"><h3 class="card-title"><i class="ti ti-shield-lock me-2"></i>' . __('Actions allowed for the AI assistant', 'glpimcp') . '</h3></div><div class="card-body">';
-echo '<p class="text-muted">' . __('These switches come on top of GLPI rights: an action must be allowed by the user\'s profile AND enabled here. Risky actions are disabled by default. Every change is recorded in the AI log.', 'glpimcp') . '</p>';
-echo '<form method="post" action="">' . \GlpiPlugin\Glpimcp\Compat::csrfField() . '<div class="row g-2">';
-$perms = Permissions::all();
-foreach (Permissions::CATEGORIES as $k => [$label, $desc, $default]) {
-    $label = Permissions::label($k);
-    $desc = Permissions::description($k);
-    echo '<div class="col-md-6"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="perm_' . $k . '" value="1" id="perm_' . $k . '"' . ($perms[$k] ? ' checked' : '') . '>';
-    echo '<label class="form-check-label" for="perm_' . $k . '"><strong>' . htmlescape($label) . '</strong>' . ($default ? '' : ' <span class="badge bg-orange-lt">' . __('risky', 'glpimcp') . '</span>') . '<br><small class="text-muted">' . htmlescape($desc) . '</small></label></div></div>';
 }
-echo '</div><button type="submit" name="update_permissions" class="btn btn-primary mt-3">' . _sx('button', 'Save') . '</button></form>';
-echo '<p class="text-muted mt-2 mb-0"><small>' . __('Reading is always allowed (within GLPI rights). Remote access to files from URLs is never available.', 'glpimcp') . '</small></p>';
-echo '</div></div>';
 
+if ($tab === 'access') {
 // --- Accès : qui peut utiliser l'assistant IA ------------------------------------
 $acc = \GlpiPlugin\Glpimcp\Mcp\Access::settings();
 echo '<div class="card mb-3"><div class="card-header"><h3 class="card-title"><i class="ti ti-user-check me-2"></i>' . __('Who can use the AI assistant', 'glpimcp') . '</h3></div><div class="card-body">';
@@ -285,8 +297,63 @@ echo '</div>';
 echo '<div class="mt-3"><label class="form-label text-danger"><i class="ti ti-lock me-1"></i>' . __('Blocked accounts (refused in every mode, even administrators)', 'glpimcp') . '</label>';
 User::dropdown(['name' => 'blocked_users', 'multiple' => true, 'value' => $acc['blocked'], 'right' => 'all', 'width' => '100%']);
 echo '<small class="text-muted">' . __('Blocking revokes the tokens and OAuth accesses of the account at once and refuses any new one. GLPI access itself is not affected.', 'glpimcp') . '</small></div>';
+echo '<div class="mt-3"><label class="form-label"><i class="ti ti-key me-1"></i>' . __('API keys (personal tokens)', 'glpimcp') . '</label>';
+foreach ([
+    'self'  => __('Each user can create their own keys in their preferences', 'glpimcp'),
+    'admin' => __('Only administrators create keys, from the user form (tab « AI assistant (MCP) »)', 'glpimcp'),
+] as $v => $label) {
+    echo '<div class="form-check"><input class="form-check-input" type="radio" name="token_creation" value="' . $v . '" id="glpimcp_tc_' . $v . '"'
+        . ($acc['keys'] === $v ? ' checked' : '') . '><label class="form-check-label" for="glpimcp_tc_' . $v . '">' . $label . '</label></div>';
+}
+echo '<small class="text-muted">' . __('Existing keys keep working; users can still see and revoke their own keys. Connection by OAuth (claude.ai, ChatGPT…) is not affected: it is governed by the list above.', 'glpimcp') . '</small></div>';
 echo '<p class="text-muted mt-2 mb-0">' . __('A single token can also be revoked in « Active tokens » below, or on the user form (tab « AI assistant (MCP) »).', 'glpimcp') . '</p>';
 echo '<button type="submit" name="update_access" class="btn btn-primary mt-3">' . _sx('button', 'Save') . '</button></form>';
+echo '</div></div>';
+
+// --- Jetons suspendus par les garde-fous -------------------------------------
+$suspended = $DB->request(['FROM' => 'glpi_plugin_glpimcp_tokens', 'WHERE' => ['is_active' => 0, 'NOT' => ['date_suspended' => null]], 'ORDER' => 'date_suspended DESC', 'LIMIT' => 50]);
+if (count($suspended) > 0) {
+    echo '<div class="card mb-3 border-danger"><div class="card-header"><h3 class="card-title text-danger"><i class="ti ti-alert-triangle me-2"></i>' . __('Tokens suspended by abuse protection', 'glpimcp') . '</h3></div><div class="card-body p-0">';
+    echo '<table class="table table-sm mb-0"><tbody>';
+    foreach ($suspended as $s) {
+        echo '<tr><td>' . htmlescape(getUserName($s['users_id'])) . '</td><td>' . htmlescape($s['name']) . '</td><td>' . Html::convDateTime($s['date_suspended']) . '</td><td>' . htmlescape((string) $s['suspended_reason']) . '</td><td>';
+        echo '<form method="post" action="" class="d-inline">' . \GlpiPlugin\Glpimcp\Compat::csrfField() . Html::hidden('id', ['value' => $s['id']]);
+        echo '<button type="submit" name="token_reactivate" class="btn btn-sm btn-outline-warning">' . __('Reactivate', 'glpimcp') . '</button></form></td></tr>';
+    }
+    echo '</tbody></table></div></div>';
+}
+
+// --- Jetons actifs ------------------------------------------------------------
+echo '<div class="card mb-3"><div class="card-header"><h3 class="card-title">' . __('Active tokens', 'glpimcp') . '</h3></div><div class="card-body p-0">';
+echo '<table class="table table-sm table-hover mb-0"><thead><tr><th>' . User::getTypeName(1) . '</th><th>' . __('Name') . '</th><th>' . __('Token', 'glpimcp') . '</th><th>' . __('Expiration date') . '</th><th>' . __('Last use', 'glpimcp') . '</th><th></th></tr></thead><tbody>';
+$tokens = $DB->request(['FROM' => 'glpi_plugin_glpimcp_tokens', 'WHERE' => ['is_active' => 1], 'ORDER' => 'last_use DESC']);
+foreach ($tokens as $t) {
+    echo '<tr><td>' . htmlescape(getUserName($t['users_id'])) . '</td><td>' . htmlescape($t['name']) . '</td><td><code>' . htmlescape($t['token_hint']) . '</code></td>';
+    echo '<td>' . ($t['date_expiration'] ? Html::convDateTime($t['date_expiration']) : __('Never')) . '</td>';
+    echo '<td>' . ($t['last_use'] ? Html::convDateTime($t['last_use']) : '—') . '</td><td>';
+    echo '<form method="post" action="" class="d-inline">' . \GlpiPlugin\Glpimcp\Compat::csrfField() . Html::hidden('id', ['value' => $t['id']]);
+    echo '<button type="submit" name="revoke" class="btn btn-sm btn-outline-danger">' . __('Revoke', 'glpimcp') . '</button></form></td></tr>';
+}
+if (count($tokens) === 0) {
+    echo '<tr><td colspan="6" class="text-muted p-3">' . __('No token yet.', 'glpimcp') . '</td></tr>';
+}
+echo '</tbody></table></div></div>';
+}
+
+if ($tab === 'tools') {
+// --- Types d'actions autorisés ------------------------------------------------
+echo '<div class="card mb-3"><div class="card-header"><h3 class="card-title"><i class="ti ti-shield-lock me-2"></i>' . __('Actions allowed for the AI assistant', 'glpimcp') . '</h3></div><div class="card-body">';
+echo '<p class="text-muted">' . __('These switches come on top of GLPI rights: an action must be allowed by the user\'s profile AND enabled here. Risky actions are disabled by default. Every change is recorded in the AI log.', 'glpimcp') . '</p>';
+echo '<form method="post" action="">' . \GlpiPlugin\Glpimcp\Compat::csrfField() . '<div class="row g-2">';
+$perms = Permissions::all();
+foreach (Permissions::CATEGORIES as $k => [$label, $desc, $default]) {
+    $label = Permissions::label($k);
+    $desc = Permissions::description($k);
+    echo '<div class="col-md-6"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="perm_' . $k . '" value="1" id="perm_' . $k . '"' . ($perms[$k] ? ' checked' : '') . '>';
+    echo '<label class="form-check-label" for="perm_' . $k . '"><strong>' . htmlescape($label) . '</strong>' . ($default ? '' : ' <span class="badge bg-orange-lt">' . __('risky', 'glpimcp') . '</span>') . '<br><small class="text-muted">' . htmlescape($desc) . '</small></label></div></div>';
+}
+echo '</div><button type="submit" name="update_permissions" class="btn btn-primary mt-3">' . _sx('button', 'Save') . '</button></form>';
+echo '<p class="text-muted mt-2 mb-0"><small>' . __('Reading is always allowed (within GLPI rights). Remote access to files from URLs is never available.', 'glpimcp') . '</small></p>';
 echo '</div></div>';
 
 // --- Outils interdits partout -------------------------------------------------
@@ -319,11 +386,42 @@ foreach ($DB->request(['SELECT' => ['id', 'name'], 'FROM' => 'glpi_profiles', 'O
         . '<td><a class="btn btn-sm btn-outline-secondary" href="' . htmlescape($url) . '">' . __('Configure', 'glpimcp') . '</a></td></tr>';
 }
 echo '</tbody></table></div></div>';
+}
 
+if ($tab === 'clients') {
 // --- Clients OAuth -----------------------------------------------------------
 echo '<div class="card mb-3"><div class="card-header"><h3 class="card-title">' . __('Registered AI clients (OAuth)', 'glpimcp') . '</h3></div><div class="card-body p-0">';
+// Recherche et pagination
+$cbase = $CFG_GLPI['root_doc'] . '/plugins/glpimcp/front/config.form.php?tab=clients';
+$cwhere = [];
+$cq = trim((string) ($_GET['q'] ?? ''));
+if ($cq !== '') {
+    $like = ['LIKE', '%' . $cq . '%'];
+    $cwhere[] = ['OR' => [['name' => $like], ['client_id' => $like], ['redirect_uris' => $like]]];
+}
+$cstate = (string) ($_GET['state'] ?? '');
+$cwhere += match ($cstate) {
+    'active' => ['is_active' => 1],
+    'disabled' => ['is_active' => 0],
+    'managed' => ['managed' => 1],
+    default => [],
+};
+$ctotal = (int) $DB->request(['COUNT' => 'cpt', 'FROM' => 'glpi_plugin_glpimcp_oauthclients', 'WHERE' => $cwhere])->current()['cpt'];
+$cpager = \GlpiPlugin\Glpimcp\Pager::fromRequest($cbase, ['q', 'state'], $ctotal, 25);
+echo '<form method="get" action="' . htmlescape(strtok($cbase, '?')) . '" class="row g-2 align-items-end p-3 border-bottom">' . \GlpiPlugin\Glpimcp\Pager::hiddenFromBase($cbase);
+echo '<div class="col-md-5"><label class="form-label">' . __('Search', 'glpimcp') . '</label><input type="search" name="q" class="form-control form-control-sm" value="' . htmlescape($cq)
+    . '" placeholder="' . htmlescape(__('Name, client identifier or redirection address', 'glpimcp')) . '"></div>';
+echo '<div class="col-md-3"><label class="form-label">' . __('Status') . '</label><select name="state" class="form-select form-select-sm">';
+foreach (['' => __('All', 'glpimcp'), 'active' => __('Active', 'glpimcp'), 'disabled' => __('Disabled', 'glpimcp'), 'managed' => __('Managed by the company', 'glpimcp')] as $v => $label) {
+    echo '<option value="' . $v . '"' . ($cstate === $v ? ' selected' : '') . '>' . htmlescape($label) . '</option>';
+}
+echo '</select></div><div class="col-md-3"><button type="submit" class="btn btn-sm btn-primary"><i class="ti ti-search me-1"></i>' . __('Search', 'glpimcp') . '</button>';
+if ($cpager->params) {
+    echo ' <a class="btn btn-sm btn-ghost-secondary" href="' . htmlescape($cbase) . '">' . __('Reset', 'glpimcp') . '</a>';
+}
+echo '</div></form>';
 echo '<table class="table table-sm table-hover mb-0"><thead><tr><th>' . __('Name') . '</th><th>' . __('Redirection', 'glpimcp') . '</th><th>' . __('Creation date') . '</th><th>' . __('Last use', 'glpimcp') . '</th><th>' . __('Active users', 'glpimcp') . '</th><th></th></tr></thead><tbody>';
-$clients = $DB->request(['FROM' => 'glpi_plugin_glpimcp_oauthclients', 'ORDER' => 'id DESC', 'LIMIT' => 100]);
+$clients = $DB->request(['FROM' => 'glpi_plugin_glpimcp_oauthclients', 'WHERE' => $cwhere, 'ORDER' => 'id DESC', 'LIMIT' => $cpager->per_page, 'START' => $cpager->offset()]);
 foreach ($clients as $c) {
     $hosts = array_unique(array_map(fn($u) => parse_url((string) $u, PHP_URL_HOST), json_decode((string) $c['redirect_uris'], true) ?: []));
     $nb = countElementsInTable('glpi_plugin_glpimcp_tokens', ['oauthclients_id' => $c['id'], 'is_active' => 1]);
@@ -352,43 +450,17 @@ foreach ($clients as $c) {
     echo '</form><small class="text-muted px-2">' . __('Managed: only accounts having the imposed profile can connect, always with that profile. Never more rights than the account has.', 'glpimcp') . '</small></td></tr>';
 }
 if (count($clients) === 0) {
-    echo '<tr><td colspan="6" class="text-muted p-3">' . __('No AI client connected through OAuth yet.', 'glpimcp') . '</td></tr>';
+    echo '<tr><td colspan="6" class="text-muted p-3">' . ($cwhere ? __('No result.', 'glpimcp') : __('No AI client connected through OAuth yet.', 'glpimcp')) . '</td></tr>';
 }
-echo '</tbody></table></div></div>';
-
-// --- Jetons suspendus par les garde-fous -------------------------------------
-$suspended = $DB->request(['FROM' => 'glpi_plugin_glpimcp_tokens', 'WHERE' => ['is_active' => 0, 'NOT' => ['date_suspended' => null]], 'ORDER' => 'date_suspended DESC', 'LIMIT' => 50]);
-if (count($suspended) > 0) {
-    echo '<div class="card mb-3 border-danger"><div class="card-header"><h3 class="card-title text-danger"><i class="ti ti-alert-triangle me-2"></i>' . __('Tokens suspended by abuse protection', 'glpimcp') . '</h3></div><div class="card-body p-0">';
-    echo '<table class="table table-sm mb-0"><tbody>';
-    foreach ($suspended as $s) {
-        echo '<tr><td>' . htmlescape(getUserName($s['users_id'])) . '</td><td>' . htmlescape($s['name']) . '</td><td>' . Html::convDateTime($s['date_suspended']) . '</td><td>' . htmlescape((string) $s['suspended_reason']) . '</td><td>';
-        echo '<form method="post" action="" class="d-inline">' . \GlpiPlugin\Glpimcp\Compat::csrfField() . Html::hidden('id', ['value' => $s['id']]);
-        echo '<button type="submit" name="token_reactivate" class="btn btn-sm btn-outline-warning">' . __('Reactivate', 'glpimcp') . '</button></form></td></tr>';
-    }
-    echo '</tbody></table></div></div>';
+echo '</tbody></table>' . $cpager->render() . '</div></div>';
 }
 
-// --- Jetons actifs ------------------------------------------------------------
-echo '<div class="card mb-3"><div class="card-header"><h3 class="card-title">' . __('Active tokens', 'glpimcp') . '</h3></div><div class="card-body p-0">';
-echo '<table class="table table-sm table-hover mb-0"><thead><tr><th>' . User::getTypeName(1) . '</th><th>' . __('Name') . '</th><th>' . __('Token', 'glpimcp') . '</th><th>' . __('Expiration date') . '</th><th>' . __('Last use', 'glpimcp') . '</th><th></th></tr></thead><tbody>';
-$tokens = $DB->request(['FROM' => 'glpi_plugin_glpimcp_tokens', 'WHERE' => ['is_active' => 1], 'ORDER' => 'last_use DESC']);
-foreach ($tokens as $t) {
-    echo '<tr><td>' . htmlescape(getUserName($t['users_id'])) . '</td><td>' . htmlescape($t['name']) . '</td><td><code>' . htmlescape($t['token_hint']) . '</code></td>';
-    echo '<td>' . ($t['date_expiration'] ? Html::convDateTime($t['date_expiration']) : __('Never')) . '</td>';
-    echo '<td>' . ($t['last_use'] ? Html::convDateTime($t['last_use']) : '—') . '</td><td>';
-    echo '<form method="post" action="" class="d-inline">' . \GlpiPlugin\Glpimcp\Compat::csrfField() . Html::hidden('id', ['value' => $t['id']]);
-    echo '<button type="submit" name="revoke" class="btn btn-sm btn-outline-danger">' . __('Revoke', 'glpimcp') . '</button></form></td></tr>';
-}
-if (count($tokens) === 0) {
-    echo '<tr><td colspan="6" class="text-muted p-3">' . __('No token yet.', 'glpimcp') . '</td></tr>';
-}
-echo '</tbody></table></div></div>';
-
+if ($tab === 'journal') {
 // --- Journal ------------------------------------------------------------------
-echo '<div class="card"><div class="card-header"><h3 class="card-title">' . __('Changes made through the AI assistant (last 200)', 'glpimcp') . '</h3></div><div class="card-body p-0">';
-\GlpiPlugin\Glpimcp\LogView::renderTable([], 200);
+echo '<div class="card"><div class="card-header"><h3 class="card-title">' . __('AI assistant activity (changes and reads)', 'glpimcp') . '</h3></div><div class="card-body p-0">';
+\GlpiPlugin\Glpimcp\LogView::renderJournal($CFG_GLPI['root_doc'] . '/plugins/glpimcp/front/config.form.php?tab=journal');
 echo '</div></div>';
+}
 
 echo '</div>';
 Html::footer();

@@ -51,7 +51,7 @@ Quatre principes :
   (processus arrêté) → reprise possible après 15 min, car l'état « exécutée » est validé dans la même
   transaction que les écritures.
 
-## Outils (50)
+## Outils (75)
 
 | Domaine | Outils |
 |---|---|
@@ -65,9 +65,16 @@ Quatre principes :
 | Projets | `glpi_project_list`, `glpi_project_get`, `glpi_project_my_tasks`, `glpi_project_task_add`, `glpi_project_task_update` |
 | Incidents de sécurité* | `glpi_secincident_list`, `glpi_secincident_get`, `glpi_secincident_declare`, `glpi_secincident_add_event`, `glpi_secincident_add_iocs`, `glpi_secincident_task_update` |
 | Vulnérabilités** | `glpi_vulnwatch_overview`, `glpi_vulnwatch_findings`, `glpi_vulnwatch_cve`, `glpi_vulnwatch_campaign`, `glpi_vulnwatch_asset_context` |
+| Commandes*** | `glpi_order_list`, `glpi_order_get`, `glpi_order_followup`, `glpi_order_references`, `glpi_order_create`, `glpi_order_update`, `glpi_order_workflow`, `glpi_order_receive`, `glpi_order_link_items`, `glpi_order_set_warranty`, `glpi_order_bill` |
 | Formulaires | `glpi_form_list`, `glpi_form_get`, `glpi_form_question_types`, `glpi_form_submit` (remplissage conversationnel) |
 | Configuration | `glpi_config_get`, `glpi_config_set`, `glpi_profile_rights`, `glpi_rule_list` |
 | Primitives | `glpi_export`, `glpi_system_facts`, `glpi_apply_operations` (voir ci-dessous) |
+| Paramétrage guidé | `glpi_setup_questionnaire`, `glpi_setup_audit`, `glpi_setup_apply_plan` |
+| Logiciels | `glpi_software_audit`, `glpi_software_normalize` |
+| Formulaires avancés | `glpi_form_create`, `glpi_form_audit`, `glpi_form_consolidate`, `glpi_form_destinations` |
+| Règles | `glpi_rule_create` |
+| Analyse d'impact | `glpi_impact_build`, `glpi_impact_query`, `glpi_impact_risks` |
+| Qualité des tickets | `glpi_ticket_check` |
 
 **Vérification de langue** : un suivi public ou une solution rédigés dans une autre langue que celle
 du demandeur sont signalés dans l'aperçu ; l'assistant demande alors dans quelle langue répondre.
@@ -77,6 +84,8 @@ et des types d'actions activés par l'administrateur.
 
 \* Seulement si le plugin [SecIncident](https://github.com/mars-ice-cream/secincident) est installé et actif.
 \*\* Seulement si le plugin [VulnWatch](https://github.com/mars-ice-cream/vulnwatch) est installé et actif.
+\*\*\* Seulement si le plugin [Gestion des commandes](https://github.com/pluginsGLPI/order) (menu *Gestion > Commandes*)
+est installé et actif : versions 2.12 (GLPI 11) et 2.13 (GLPI 12) testées.
 
 ### Incidents de sécurité (plugin SecIncident)
 
@@ -119,6 +128,37 @@ traiter d'abord, la correction est-elle appliquée) avec **les droits et le pér
 - **Injection de consignes** : descriptions de CVE et titres de bulletins RSS sont renvoyés encadrés
   `«««DONNÉE NON FIABLE»»» … «««FIN»»»`.
 
+### Gestion des commandes (plugin Order)
+
+Quand le plugin *Gestion des commandes* est actif, l'assistant gère les commandes **avec les droits, les entités et le
+cycle de vie de l'interface du plugin** : droits `plugin_order_order` (lire, créer, modifier, validation, annulation,
+modification d'une commande validée, prise de livraison), `plugin_order_reference` et `plugin_order_bill`.
+
+- **Lecture** : recherche (état, fournisseur, budget, période, retard), fiche complète (lignes regroupées par
+  référence, quantités reçues, totaux HT/TVA/TTC avec port et remise, situation du budget, factures, historique, et
+  les actions possibles pour l'utilisateur), tableau de suivi (à valider, validées non livrées, livraisons
+  partielles, en retard, livrées non payées), catalogue des références avec les prix par fournisseur.
+- **Écriture**, par le type d'action *Commandes* (activé par défaut) :
+  - préparer une commande en brouillon, au prix fournisseur par défaut ;
+  - la modifier tant qu'elle est en brouillon ou en attente de validation ;
+  - demander la validation, valider, annuler ou rouvrir, selon les droits et la configuration du plugin ;
+  - réceptionner tout ou partie, ce qui génère le matériel et ses informations financières selon la configuration ;
+  - rattacher du matériel déjà présent dans GLPI (remonté par l'inventaire) aux unités commandées, retrouvé par
+    numéro de série, d'inventaire ou nom, au lieu d'en créer un doublon : l'aperçu montre les informations
+    financières que le plugin va écraser, et l'annulation les remet ;
+  - renseigner la **garantie** (durée, début à la livraison, à la facture, à la commande ou à une date, informations)
+    dans la même action que la réception ou le rattachement, ou après coup en lot ; le suivi liste les garanties
+    qui expirent et le matériel reçu sans garantie ;
+  - enregistrer une facture, après quoi la commande passe à « payée » quand tout est payé.
+- **Valider une commande engage une dépense** : en plus des droits du plugin, l'utilisateur l'approuve lui-même
+  dans GLPI (page de validation des actions), jamais l'assistant seul.
+- **Jamais via les outils génériques** : `glpi_create_items`, `glpi_update_items` et `glpi_apply_operations`
+  refusent les objets du plugin, pour qu'aucun état (« livrée », « payée »…) ne soit posé sans passer par le
+  cycle de vie (historique, notifications, statut de livraison, budget).
+- **Annulation depuis le journal** : création (la commande est supprimée, avec le droit de suppression),
+  modification, changement d'état, réception (le matériel généré va à la corbeille) et facture. Les notifications
+  déjà envoyées par le plugin ne sont pas rappelées.
+
 ### Primitives pour les programmes
 
 Pour construire des outils plus avancés (rapports, analyses, assistants spécialisés) **sans rien
@@ -134,9 +174,27 @@ contourner** :
   avec exactement les mêmes garanties que les autres outils : aperçu, confirmation, interrupteurs,
   transaction, journal, annulation.
 
-C'est sur ces primitives que s'appuie **Dokore pour GLPI** (offre commerciale, programme distinct) :
-premier paramétrage guidé, création et fusion de formulaires, nettoyage du catalogue logiciel,
-analyse d'impact et faiblesses de l'infrastructure, contrôle qualité des tickets.
+### Outils avancés et commandes rapides
+
+Inclus dans le plugin, sans version payante. Ils s'appuient sur les outils du socle, dans le même
+processus : mêmes droits, même aperçu et même confirmation, mêmes interrupteurs, même journal et même
+annulation que le reste.
+
+- **Premier paramétrage guidé** : questionnaire pas à pas, audit de la configuration (organisation,
+  lieux, groupes, catégories, calendriers, SLA, notifications…), puis un plan appliqué en une action.
+- **Catalogue logiciel** : doublons, bruit d'inventaire, éditeurs et catégories manquants ; fusion,
+  catégorisation et règles du dictionnaire.
+- **Formulaires** : création en langage naturel, audit, consolidation de formulaires proches,
+  destinations (tickets, changements) conditionnelles.
+- **Analyse d'impact** : dépendances entre serveurs, équipements réseau et applications, requêtes
+  (« qu'est-ce qui tombe si… »), points uniques de défaillance.
+- **Qualité des tickets** : type, catégorie, acteurs, retards, langue de réponse.
+
+Les **commandes rapides** (prompts MCP) apparaissent dans les clients compatibles :
+`premier_parametrage`, `audit_glpi`, `creer_formulaire`, `nettoyer_logiciels`,
+`cartographier_dependances`, `audit_infrastructure`, `revue_qualite_tickets`, et, avec le plugin
+Gestion des commandes, `preparer_commande` et `suivi_commandes`. Chacune n'apparaît que si l'outil
+qu'elle utilise est autorisé pour le compte.
 
 ## Traçabilité et annulation (rollback)
 
@@ -440,6 +498,7 @@ file de notifications de GLPI. Un jeton volé reste donc borné : quelques ticke
 
   ```bash
   # VULNWATCH_DIR=/chemin/vers/vulnwatch pour tester aussi l'intégration VulnWatch
+  # ORDER_DIR=/chemin/vers/order (après composer install --no-dev) pour tester l'intégration Gestion des commandes
   # GLPI 11.0.12 téléchargé (GLPI_VERSION=12.0.1 pour GLPI 12), base dédiée (recréée), plugin, données de test, serveur sur :8080
   DB_HOST=127.0.0.1 DB_USER=root DB_PASSWORD=root WORK=/tmp/glpimcp-e2e bash tests/e2e/ci_setup.sh
   WORK=/tmp/glpimcp-e2e bash tests/e2e/ci_run.sh          # -k motif pour un sous-ensemble
