@@ -489,6 +489,23 @@ def jeton_limite_a_son_profil():
 
 
 @test
+def types_interdits_quelle_que_soit_la_casse():
+    """Les types interdits (configuration brute, jetons du plugin) restent interdits en lecture, quelle que soit
+    l'écriture du nom de classe (casse, « \\ » initial) ; l'entité de travail choisie reste enregistrée."""
+    need("admin")
+    for t in ("Config", "config", "\\Config", "GlpiPlugin\\Glpimcp\\Token", "glpiplugin\\glpimcp\\token"):
+        err, data = tool(TOK["admin"], "glpi_search", {"itemtype": t})
+        assert err, f"type interdit lisible : {t!r}"
+        err, data = tool(TOK["admin"], "glpi_export", {"itemtype": t})
+        assert err, f"type interdit exportable : {t!r}"
+    if TOK.get("dual_admin_e1") and FIX.get("E1") and DB_CLI:
+        e1 = int(FIX["E1"])
+        ok(TOK["dual_admin_e1"], "glpi_switch_context", {"entities_id": e1, "is_recursive": False})
+        tid = token_id(TOK["dual_admin_e1"])
+        assert db(f"SELECT context_entities_id FROM glpi_plugin_glpimcp_tokens WHERE id={tid}")[0][0] == str(e1), "entité de travail non enregistrée"
+
+
+@test
 def jeton_limite_a_son_entite():
     need_fixtures()
     need("admin")
