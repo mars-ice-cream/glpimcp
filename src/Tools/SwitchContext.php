@@ -66,7 +66,7 @@ class SwitchContext extends Tool
             $update['context_entities_id']  = $eid;
             $update['context_is_recursive'] = isset($args['is_recursive']) ? (int) (bool) $args['is_recursive'] : 1;
         }
-        (new Token())->update($update);
+        Token::internal(fn() => (new Token())->update($update));
 
         return [
             'statut' => 'entité de travail enregistrée pour ce jeton (effective dès le prochain appel)',
