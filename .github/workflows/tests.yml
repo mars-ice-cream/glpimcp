@@ -80,10 +80,7 @@ jobs:
         run: sudo apt-get install -y mariadb-client >/dev/null && pip install requests
       - name: Plugin VulnWatch (intégration testée s'il s'installe sur cette version de GLPI)
         run: |
-          # Version de VulnWatch testée : la plus récente qui porte la relecture des associations (1.4), sinon main
-          for ref in v1.4-avis-ia main; do
-            git clone -q --depth 1 --branch "$ref" https://github.com/mars-ice-cream/vulnwatch "$RUNNER_TEMP/vulnwatch" && break
-          done || true
+          git clone -q --depth 1 https://github.com/mars-ice-cream/vulnwatch "$RUNNER_TEMP/vulnwatch" || true
           echo "VULNWATCH_DIR=$RUNNER_TEMP/vulnwatch" >> "$GITHUB_ENV"
       - name: Plugin SecIncident (GLPI 12)
         if: startsWith(matrix.glpi, '12')
