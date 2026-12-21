@@ -1701,6 +1701,12 @@ def vulnwatch_relecture_des_associations_par_l_ia():
         pend = ok(TOK["admin"], "glpi_vulnwatch_proposed", {"limit": 300})
         mine = [a for a in pend["associations"] if a["id"] == int(mid)]
         assert mine and mine[0]["avis_ia"]["avis"] == "rejet", mine
+        # Le premier avis ne s'annule pas par-dessus un avis plus récent (il supprimerait l'association et le second avis)
+        err, data = tool(TOK["admin"], "glpi_rollback_action", {"log_id": journal_ids[-2]})
+        if not err and data.get("confirmation_id"):
+            err, data = tool(TOK["admin"], "glpi_confirm_action", {"confirmation_id": data["confirmation_id"]})
+        assert err and "plus récent" in json.dumps(data, ensure_ascii=False), data
+        assert db(f"SELECT status, ai_verdict FROM glpi_plugin_vulnwatch_mappings WHERE id={mid}")[0] == ["proposed", "reject"]
         # Annulation du second avis : l'avis précédent revient
         rb = ok(TOK["admin"], "glpi_rollback_action", {"log_id": journal_ids[-1]})
         ok(TOK["admin"], "glpi_confirm_action", {"confirmation_id": rb["confirmation_id"]})
