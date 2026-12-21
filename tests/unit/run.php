@@ -65,7 +65,8 @@ check('règle', Permissions::categoriesOf(['op' => 'add', 'itemtype' => 'RuleCri
 check('formulaire', Permissions::categoriesOf(['op' => 'form_build']), ['forms_design']);
 check('config', Permissions::categoriesOf(['op' => 'config']), ['config']);
 check('fusion logiciels', Permissions::categoriesOf(['op' => 'software_merge']), ['software']);
-check('défauts risqués désactivés', array_keys(array_filter(Permissions::defaults(), fn($v) => $v === 0)), ['perm_security', 'perm_purge', 'perm_users_groups', 'perm_rights', 'perm_config']);
+check('défauts risqués désactivés', array_keys(array_filter(Permissions::defaults(), fn($v) => $v === 0)), ['perm_security', 'perm_vulnwatch_mappings', 'perm_purge', 'perm_users_groups', 'perm_rights', 'perm_config']);
+check('avis VulnWatch', Permissions::categoriesOf(['op' => 'vulnwatch_mapping_opinion']), ['vulnwatch_mappings']);
 
 echo "Approbation humaine (politique)\n";
 use GlpiPlugin\Glpimcp\Mcp\Approval;

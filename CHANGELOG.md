@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.12.0 — 2026-12-21
+**Relecture des associations VulnWatch par l'IA** (VulnWatch 1.4 ou plus) : 5 outils, derrière un nouveau type
+d'action « Relecture des associations VulnWatch », **désactivé par défaut** (les noms de logiciels et d'éditeurs
+inventoriés sont alors lus par l'IA ; jamais les machines, entités ni personnes).
+- `glpi_vulnwatch_unmapped` : logiciels non reconnus (nom, éditeur, versions vues, nombre d'actifs).
+- `glpi_vulnwatch_proposed` : associations en attente d'une décision, avec l'avis déjà donné.
+- `glpi_vulnwatch_cpe_lookup` : un produit `éditeur:produit` existe-t-il dans les CVE collectées ? Plages de versions,
+  CVE récentes, sinon produits proches.
+- `glpi_vulnwatch_propose_mapping` : avis argumenté (accord ou rejet), aperçu, confirmation, journal, annulable tant
+  que personne n'a décidé. Jamais une décision : seule une personne valide ou rejette dans VulnWatch > Associations,
+  et une décision humaine n'est jamais modifiée.
+- `glpi_vulnwatch_dictionary_entries` : associations validées au format du dictionnaire de VulnWatch.
+Droits : ceux de la page Associations de VulnWatch (configuration en lecture ; en modification pour un avis).
+
 ## 1.11.1 — 2026-12-19
 Corrections de la revue de sécurité du catalogue GLPI (issue #8, revue de la 1.7.0 par l'équipe GLPI).
 - **Sessions** : les routes sans état (`/mcp`, jeton et enregistrement OAuth, `.well-known`) sont déclarées au

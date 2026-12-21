@@ -217,6 +217,14 @@ final class Operations
                         $preview[] = ['n' => $n, 'action' => __('detach alerts from their campaign', 'glpimcp'), 'objet' => count((array) ($op['items'] ?? [])) . ' alerte(s) VulnWatch'];
                         break;
 
+                    case 'vulnwatch_mapping_opinion':
+                        $preview[] = ['n' => $n] + VulnWatch::opinionPreview($op);
+                        break;
+
+                    case 'vulnwatch_mapping_restore':
+                        $preview[] = ['n' => $n, 'action' => VulnWatch::opinionRestore((array) ($op['state'] ?? []), true), 'objet' => 'association VulnWatch #' . (int) ($op['state']['id'] ?? 0)];
+                        break;
+
                     case 'vulnwatch_context':
                         VulnWatch::loadAsset((string) ($op['itemtype'] ?? ''), (int) ($op['items_id'] ?? 0));
                         $old = VulnWatch::context((string) $op['itemtype'], (int) $op['items_id']);
@@ -472,6 +480,16 @@ final class Operations
                         $results[] = ['n' => $n] + VulnWatch::campaignRestore((array) ($op['items'] ?? []));
                         break;
 
+                    case 'vulnwatch_mapping_opinion':
+                        $c = VulnWatch::opinionExecute($op);
+                        $journal['undo'][] = $c['undo'];
+                        $results[] = ['n' => $n] + $c['résultat'];
+                        break;
+
+                    case 'vulnwatch_mapping_restore':
+                        $results[] = ['n' => $n, 'résultat' => VulnWatch::opinionRestore((array) ($op['state'] ?? []))];
+                        break;
+
                     case 'vulnwatch_context':
                         $c = VulnWatch::contextExecute((string) $op['itemtype'], (int) $op['items_id'],
                             (int) ($op['criticality'] ?? VulnWatch::context((string) $op['itemtype'], (int) $op['items_id'])['criticality']),
@@ -665,6 +683,7 @@ final class Operations
             $kind === 'software_merge' => __('yes (separation of the merged software)', 'glpimcp'),
             $kind === 'vulnwatch_campaign' => __('partial: created tickets can be moved to the trash; follow-ups added to existing tickets and notifications stay', 'glpimcp'),
             $kind === 'vulnwatch_context' => __('yes (previous values)', 'glpimcp'),
+            $kind === 'vulnwatch_mapping_opinion' => __('yes, as long as nobody has decided on the association', 'glpimcp'),
             $kind === \GlpiPlugin\Glpimcp\Integrations\OrderPlugin::OP => \GlpiPlugin\Glpimcp\Integrations\OrderPlugin::undoability($op),
             default                 => __('yes', 'glpimcp'),
         };
