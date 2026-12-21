@@ -1504,3 +1504,36 @@ msgstr "Garantie van bestelde apparatuur invullen"
 
 msgid "Warranty of %1$d item(s) from order « %2$s »"
 msgstr "Garantie van %1$d apparaat/apparaten uit bestelling ‘%2$s’"
+
+msgid "Unrecognised software (VulnWatch)"
+msgstr "Niet-herkende software (VulnWatch)"
+
+msgid "Pending software associations (VulnWatch)"
+msgstr "Openstaande softwarekoppelingen (VulnWatch)"
+
+msgid "Check a CPE product in the collected CVEs"
+msgstr "Een CPE-product controleren in de verzamelde CVE's"
+
+msgid "Validated associations as dictionary entries"
+msgstr "Gevalideerde koppelingen als woordenboekitems"
+
+msgid "Give an opinion on software associations (VulnWatch)"
+msgstr "Advies geven over softwarekoppelingen (VulnWatch)"
+
+msgid "%d opinion(s) on VulnWatch associations"
+msgstr "%d advies/adviezen over VulnWatch-koppelingen"
+
+msgid "yes, as long as nobody has decided on the association"
+msgstr "ja, zolang niemand over de koppeling heeft beslist"
+
+msgid "VulnWatch associations review"
+msgstr "Controle van VulnWatch-koppelingen"
+
+msgid ""
+"Read unrecognised software and pending associations, check CPE products, "
+"give an argued opinion. Software names and publishers are sent to the AI. "
+"Never a decision"
+msgstr ""
+"Niet-herkende software en openstaande koppelingen lezen, CPE-producten "
+"controleren, een onderbouwd advies geven. Softwarenamen en uitgevers worden "
+"naar de AI gestuurd. Nooit een beslissing"

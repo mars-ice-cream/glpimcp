@@ -1507,3 +1507,36 @@ msgstr "Definir la garantía del material pedido"
 
 msgid "Warranty of %1$d item(s) from order « %2$s »"
 msgstr "Garantía de %1$d material(es) del pedido «%2$s»"
+
+msgid "Unrecognised software (VulnWatch)"
+msgstr "Software no reconocido (VulnWatch)"
+
+msgid "Pending software associations (VulnWatch)"
+msgstr "Asociaciones de software pendientes (VulnWatch)"
+
+msgid "Check a CPE product in the collected CVEs"
+msgstr "Comprobar un producto CPE en las CVE recopiladas"
+
+msgid "Validated associations as dictionary entries"
+msgstr "Asociaciones validadas como entradas del diccionario"
+
+msgid "Give an opinion on software associations (VulnWatch)"
+msgstr "Dar una opinión sobre asociaciones de software (VulnWatch)"
+
+msgid "%d opinion(s) on VulnWatch associations"
+msgstr "%d opinión(es) sobre asociaciones de VulnWatch"
+
+msgid "yes, as long as nobody has decided on the association"
+msgstr "sí, mientras nadie haya decidido sobre la asociación"
+
+msgid "VulnWatch associations review"
+msgstr "Revisión de asociaciones de VulnWatch"
+
+msgid ""
+"Read unrecognised software and pending associations, check CPE products, "
+"give an argued opinion. Software names and publishers are sent to the AI. "
+"Never a decision"
+msgstr ""
+"Leer el software no reconocido y las asociaciones pendientes, comprobar "
+"productos CPE, dar una opinión argumentada. Los nombres de software y los "
+"editores se envían a la IA. Nunca una decisión"

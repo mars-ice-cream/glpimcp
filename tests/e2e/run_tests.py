@@ -1645,6 +1645,92 @@ def revue_catalogue_glpi_droits():
     refused(TOK["selfservice"], "glpi_ticket_add_followup", {"id": tid, "content": "note interne", "is_private": True}, contains="privés")
 
 
+@test
+def vulnwatch_relecture_des_associations_par_l_ia():
+    """VulnWatch 1.4 : l'assistant lit les logiciels non reconnus et les associations en attente, vérifie un produit CPE,
+    donne des avis argumentés ; il ne décide jamais, et une décision humaine n'est jamais modifiée."""
+    need("admin", "selfservice")
+    if "glpi_vulnwatch_findings" not in tool_names(TOK["admin"]):
+        raise Skip("plugin VulnWatch absent, ou pas de droit VulnWatch pour l'admin")
+    assert "glpi_vulnwatch_proposed" not in tool_names(TOK["admin"]), "relecture des associations active par défaut"
+    set_plugin_config("perm_vulnwatch_mappings", 1)
+    try:
+        names = tool_names(TOK["admin"])
+        if "glpi_vulnwatch_proposed" not in names:
+            raise Skip("VulnWatch antérieur à 1.4 (pas de relecture des associations)")
+        assert not any(n.startswith("glpi_vulnwatch") for n in tool_names(TOK["selfservice"])), "outils VulnWatch visibles sans droit"
+        # Un logiciel inconnu installé sur un poste apparaît avec ses versions, sans nom de poste ni d'entité
+        propose_confirm(TOK["admin"], "glpi_create_items", {"items": [
+            {"itemtype": "Software", "ref": "s", "fields": {"name": PREFIX + " Inconnu", "entities_id": 0}},
+            {"itemtype": "SoftwareVersion", "ref": "v1", "fields": {"softwares_id": "@ref:s", "name": "3.2.1", "entities_id": 0}},
+            {"itemtype": "SoftwareVersion", "ref": "v2", "fields": {"softwares_id": "@ref:s", "name": "3.10.0", "entities_id": 0}},
+            {"itemtype": "Computer", "ref": "c1", "fields": {"name": PREFIX + " Poste inconnu 1", "entities_id": 0}},
+            {"itemtype": "Computer", "ref": "c2", "fields": {"name": PREFIX + " Poste inconnu 2", "entities_id": 0}},
+            {"itemtype": "Item_SoftwareVersion", "fields": {"itemtype": "Computer", "items_id": "@ref:c1", "softwareversions_id": "@ref:v1", "entities_id": 0}},
+            {"itemtype": "Item_SoftwareVersion", "fields": {"itemtype": "Computer", "items_id": "@ref:c2", "softwareversions_id": "@ref:v2", "entities_id": 0}}]})
+        u = ok(TOK["admin"], "glpi_vulnwatch_unmapped", {"limit": 300})
+        assert "note" in u and all(set(x) == {"logiciel", "éditeur", "nom_normalisé", "versions_vues", "actifs"} for x in u["logiciels"]), u
+        mine = [x for x in u["logiciels"] if x["logiciel"] == PREFIX + " Inconnu"]
+        assert mine and mine[0]["actifs"] == 2 and mine[0]["versions_vues"] == ["3.2.1", "3.10.0"], mine
+        assert "Poste inconnu" not in json.dumps(u, ensure_ascii=False), "nom de poste renvoyé"
+        ok(TOK["admin"], "glpi_vulnwatch_proposed", {"with_auto": True, "limit": 3})
+        known = db("SELECT vendor, product FROM glpi_plugin_vulnwatch_criteria WHERE is_vulnerable=1 LIMIT 1")
+        if known:
+            k = ok(TOK["admin"], "glpi_vulnwatch_cpe_lookup", {"cpe": f"{known[0][0]}:{known[0][1]}"})
+            assert k["dans_les_cve_collectées"] and k["nombre_de_cve"] >= 1 and k["plages_de_versions_vulnérables"], k
+        miss = ok(TOK["admin"], "glpi_vulnwatch_cpe_lookup", {"vendor": "e2e_inexistant", "product": "e2e_produit"})
+        assert not miss["dans_les_cve_collectées"] and "produits_proches" in miss, miss
+        refused(TOK["admin"], "glpi_vulnwatch_cpe_lookup", {"cpe": "Mauvais Format:x y"})
+
+        sw = PREFIX + " Outil IA"
+        base = {"software_name": sw, "manufacturer": "E2E Editeur", "vendor": "e2e_vendor", "product": "e2e_product"}
+        refused(TOK["admin"], "glpi_vulnwatch_propose_mapping", {"opinions": [dict(base, verdict="accept", reason="court")]}, contains="motif")
+        refused(TOK["admin"], "glpi_vulnwatch_propose_mapping", {"opinions": [dict(base, verdict="reject", reason="Rien à rejeter pour l'instant.")]},
+                contains="aucune association")
+        p = ok(TOK["admin"], "glpi_vulnwatch_propose_mapping", {"opinions": [dict(base, verdict="accept", reason="Nom et éditeur concordent avec le produit CPE.")]})
+        assert p["statut"] == "en_attente_de_confirmation" and p["aperçu"][0]["action"] == "nouvelle association proposée", p
+        assert db_count("SELECT COUNT(*) FROM glpi_plugin_vulnwatch_mappings WHERE vendor='e2e_vendor'") == 0, "écrit dès l'aperçu"
+        r = ok(TOK["admin"], "glpi_confirm_action", {"confirmation_id": p["confirmation_id"]})
+        journal_ids.append(r["journal_id"])
+        row = db("SELECT id, status, ai_verdict, users_id FROM glpi_plugin_vulnwatch_mappings WHERE vendor='e2e_vendor' AND product='e2e_product'")
+        assert row and row[0][1:] == ["proposed", "accept", "0"], row
+        mid = row[0][0]
+        # Rejet argumenté d'une association en attente : seul l'avis change, jamais le statut
+        propose_confirm(TOK["admin"], "glpi_vulnwatch_propose_mapping", {"opinions": [dict(base, verdict="reject", reason="Composant distinct du produit visé.")]})
+        assert db(f"SELECT status, ai_verdict FROM glpi_plugin_vulnwatch_mappings WHERE id={mid}")[0] == ["proposed", "reject"]
+        pend = ok(TOK["admin"], "glpi_vulnwatch_proposed", {"limit": 300})
+        mine = [a for a in pend["associations"] if a["id"] == int(mid)]
+        assert mine and mine[0]["avis_ia"]["avis"] == "rejet", mine
+        # Le premier avis ne s'annule pas par-dessus un avis plus récent (il supprimerait l'association et le second avis)
+        err, data = tool(TOK["admin"], "glpi_rollback_action", {"log_id": journal_ids[-2]})
+        if not err and data.get("confirmation_id"):
+            err, data = tool(TOK["admin"], "glpi_confirm_action", {"confirmation_id": data["confirmation_id"]})
+        assert err and "plus récent" in json.dumps(data, ensure_ascii=False), data
+        assert db(f"SELECT status, ai_verdict FROM glpi_plugin_vulnwatch_mappings WHERE id={mid}")[0] == ["proposed", "reject"]
+        # Annulation du second avis : l'avis précédent revient
+        rb = ok(TOK["admin"], "glpi_rollback_action", {"log_id": journal_ids[-1]})
+        ok(TOK["admin"], "glpi_confirm_action", {"confirmation_id": rb["confirmation_id"]})
+        assert db(f"SELECT ai_verdict FROM glpi_plugin_vulnwatch_mappings WHERE id={mid}")[0] == ["accept"]
+        # Décision humaine : jamais modifiée par un avis, et l'association part dans les entrées du dictionnaire
+        db(f"UPDATE glpi_plugin_vulnwatch_mappings SET status='validated', users_id=2, date_decision=NOW() WHERE id={mid}")
+        refused(TOK["admin"], "glpi_vulnwatch_propose_mapping", {"opinions": [dict(base, verdict="reject", reason="Changement d'avis après coup.")]},
+                contains="déjà validée")
+        d = ok(TOK["admin"], "glpi_vulnwatch_dictionary_entries", {})
+        e = [x for x in d["products"] if x["cpe"] == "e2e_vendor:e2e_product"]
+        assert d["format"] == "vulnwatch-dictionary" and e and e[0]["names"] and e[0]["publishers"] == ["e2e editeur"], d
+        # Annuler l'avis initial après la décision humaine : refusé, la décision reste
+        err, data = tool(TOK["admin"], "glpi_rollback_action", {"log_id": journal_ids[-2]})
+        if not err and data.get("confirmation_id"):
+            err, data = tool(TOK["admin"], "glpi_confirm_action", {"confirmation_id": data["confirmation_id"]})
+        assert err, data
+        assert db_count(f"SELECT COUNT(*) FROM glpi_plugin_vulnwatch_mappings WHERE id={mid} AND status='validated'") == 1
+        assert db_count("SELECT COUNT(*) FROM glpi_plugin_vulnwatch_decisionlogs WHERE action='mapping_ai_opinion'") >= 2
+    finally:
+        set_plugin_config("perm_vulnwatch_mappings", 0)
+        if DB_CLI:
+            db("DELETE FROM glpi_plugin_vulnwatch_mappings WHERE vendor='e2e_vendor'")
+
+
 # ----------------------------------------------------------------------------- exécution
 def cleanup():
     if not TOK.get("admin"):

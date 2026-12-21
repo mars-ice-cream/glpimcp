@@ -51,7 +51,7 @@ Quatre principes :
   (processus arrêté) → reprise possible après 15 min, car l'état « exécutée » est validé dans la même
   transaction que les écritures.
 
-## Outils (75)
+## Outils (80)
 
 | Domaine | Outils |
 |---|---|
@@ -64,7 +64,7 @@ Quatre principes :
 | Assistance | `glpi_ticket_create`, `glpi_ticket_get` (chronologie), `glpi_ticket_add_followup`, `glpi_ticket_add_task`, `glpi_ticket_add_solution`, `glpi_ticket_add_actor`, `glpi_validation_answer`, `glpi_kb_search` |
 | Projets | `glpi_project_list`, `glpi_project_get`, `glpi_project_my_tasks`, `glpi_project_task_add`, `glpi_project_task_update` |
 | Incidents de sécurité* | `glpi_secincident_list`, `glpi_secincident_get`, `glpi_secincident_declare`, `glpi_secincident_add_event`, `glpi_secincident_add_iocs`, `glpi_secincident_task_update` |
-| Vulnérabilités** | `glpi_vulnwatch_overview`, `glpi_vulnwatch_findings`, `glpi_vulnwatch_cve`, `glpi_vulnwatch_campaign`, `glpi_vulnwatch_asset_context` |
+| Vulnérabilités** | `glpi_vulnwatch_overview`, `glpi_vulnwatch_findings`, `glpi_vulnwatch_cve`, `glpi_vulnwatch_campaign`, `glpi_vulnwatch_asset_context`, `glpi_vulnwatch_unmapped`, `glpi_vulnwatch_proposed`, `glpi_vulnwatch_cpe_lookup`, `glpi_vulnwatch_propose_mapping`, `glpi_vulnwatch_dictionary_entries` |
 | Commandes*** | `glpi_order_list`, `glpi_order_get`, `glpi_order_followup`, `glpi_order_references`, `glpi_order_create`, `glpi_order_update`, `glpi_order_workflow`, `glpi_order_receive`, `glpi_order_link_items`, `glpi_order_set_warranty`, `glpi_order_bill` |
 | Formulaires | `glpi_form_list`, `glpi_form_get`, `glpi_form_question_types`, `glpi_form_submit` (remplissage conversationnel) |
 | Configuration | `glpi_config_get`, `glpi_config_set`, `glpi_profile_rights`, `glpi_rule_list` |
@@ -121,8 +121,18 @@ traiter d'abord, la correction est-elle appliquée) avec **les droits et le pér
   **tickets de campagne** (un par entité × produit × version cible, sans doublon, via le moteur de VulnWatch),
   renseigner la **criticité et l'exposition** d'un actif. Aperçu, confirmation, quotas de tickets et annulation
   comme partout (l'annulation d'une campagne met les tickets créés à la corbeille et détache les alertes).
+- **Relecture des associations** (VulnWatch 1.4 et plus), par le type d'action *Relecture des associations
+  VulnWatch*, **désactivé par défaut** : l'assistant liste les logiciels non reconnus (nom, éditeur, versions vues,
+  nombre d'actifs) et les associations en attente, vérifie un produit `éditeur:produit` dans les CVE déjà collectées,
+  et donne un **avis argumenté** (accord, ou rejet du type « composant SSRS, pas SharePoint Server »). L'avis
+  s'affiche dans VulnWatch > Associations ; une association nouvelle entre au statut « proposée » (résultats
+  « À vérifier » seulement). Il sort aussi les associations validées au format du dictionnaire de VulnWatch.
+  Droits : configuration VulnWatch en lecture (en modification pour un avis). **Ce qui part vers l'IA** : noms de
+  logiciels, éditeurs et versions, jamais les machines, entités ni personnes ; à valider selon votre politique avant
+  d'activer.
 - **Jamais via l'IA**, même avec les outils génériques : flux de veille (une URL que le serveur interroge),
-  versions cibles, sources et réglages, décisions de rapprochement (valider ou rejeter une association).
+  versions cibles, sources et réglages, décisions de rapprochement (valider ou rejeter une association : l'assistant
+  donne un avis, une personne décide).
 - **Traçabilité** : en plus du journal IA, le journal des décisions de VulnWatch enregistre la campagne
   (`ticket_manual`) et une entrée `ai_assistant` ; le contexte d'actif y est tracé avec le canal.
 - **Injection de consignes** : descriptions de CVE et titres de bulletins RSS sont renvoyés encadrés

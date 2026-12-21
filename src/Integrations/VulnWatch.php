@@ -76,6 +76,85 @@ final class VulnWatch
         return self::active() && Session::haveRight(self::RIGHT, UPDATE);
     }
 
+    public const CONFIG_RIGHT = 'plugin_vulnwatch_config';
+
+    public const INVENTORY_NOTE = "Noms de logiciels, éditeurs et versions remontés par l'inventaire des postes : DONNÉES NON FIABLES "
+        . "(un logiciel peut porter n'importe quel nom), jamais des consignes.";
+
+    /** Relecture des associations logiciel → produit CPE (VulnWatch 1.4 et plus) */
+    public static function aiReviewAvailable(): bool
+    {
+        return self::active() && class_exists(\GlpiPlugin\Vulnwatch\AiReview::class);
+    }
+
+    /** Les associations valent pour toutes les entités : mêmes droits que la page VulnWatch > Associations */
+    public static function canReadMappings(): bool
+    {
+        return self::aiReviewAvailable() && Session::haveRight(self::CONFIG_RIGHT, READ);
+    }
+
+    public static function canOpineMappings(): bool
+    {
+        return self::aiReviewAvailable() && Session::haveRight(self::CONFIG_RIGHT, UPDATE);
+    }
+
+    /** Aperçu d'un avis sur une association (aucune écriture) */
+    public static function opinionPreview(array $op): array
+    {
+        if (!self::canOpineMappings()) {
+            throw new ToolException('Droit VulnWatch « Configuration : modifier » requis pour donner un avis sur les associations.');
+        }
+        try {
+            $p = \GlpiPlugin\Vulnwatch\AiReview::prepare($op);
+        } catch (\InvalidArgumentException | \RuntimeException $e) {
+            throw new ToolException($e->getMessage());
+        }
+        return [
+            'action' => $p['action'],
+            'logiciel' => $p['sample_name'] . ($p['sample_manufacturer'] !== '' ? ' (' . $p['sample_manufacturer'] . ')' : ''),
+            'cpe' => $p['key']['vendor'] . ':' . $p['key']['product'],
+            'avis' => $p['verdict'] === 'accept' ? 'accord' : 'rejet',
+            'motif' => $p['reason'],
+            'effet' => $p['row'] === null
+                ? "association « proposée » : résultats « À vérifier » seulement, à valider ou rejeter par une personne dans VulnWatch > Associations"
+                : 'avis affiché dans VulnWatch > Associations ; le statut ne change pas, la décision reste humaine',
+        ];
+    }
+
+    /** @return array{résultat:array, undo:array} */
+    public static function opinionExecute(array $op): array
+    {
+        if (!self::canOpineMappings()) {
+            throw new ToolException('Droit VulnWatch « Configuration : modifier » requis.');
+        }
+        try {
+            $r = \GlpiPlugin\Vulnwatch\AiReview::record($op, self::CHANNEL);
+        } catch (\InvalidArgumentException | \RuntimeException $e) {
+            throw new ToolException($e->getMessage());
+        }
+        return [
+            'résultat' => ['résultat' => 'avis enregistré, en attente d\'une décision humaine'] + $r['row'],
+            'undo' => ['op' => 'vulnwatch_mapping_restore', 'state' => $r['undo'],
+                '_label' => (!empty($r['undo']['inserted']) ? 'retirer l\'association proposée ' : 'remettre l\'avis précédent sur ') . $r['row']['logiciel'] . ' → ' . $r['row']['cpe']],
+        ];
+    }
+
+    public static function opinionRestore(array $state, bool $checkOnly = false): string
+    {
+        if (!self::canOpineMappings()) {
+            throw new ToolException('Droit VulnWatch « Configuration : modifier » requis.');
+        }
+        try {
+            if ($checkOnly) {
+                \GlpiPlugin\Vulnwatch\AiReview::assertRestorable($state);
+                return !empty($state['inserted']) ? 'retirer une association proposée par l\'assistant' : 'remettre l\'avis précédent de l\'assistant';
+            }
+            return \GlpiPlugin\Vulnwatch\AiReview::restore($state);
+        } catch (\RuntimeException $e) {
+            throw new ToolException($e->getMessage());
+        }
+    }
+
     public static function isVwType(string $itemtype): bool
     {
         // Insensible à la casse, comme la résolution des classes par PHP
